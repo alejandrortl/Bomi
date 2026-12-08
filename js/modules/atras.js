@@ -71,7 +71,7 @@
         if (visible($('view-detalle-tarea'))) { $('btn-back-tarea-list').click(); return true; }
         const inicio = $('view-midia') ? 'view-midia' : 'view-task-list';
         if (!visible($(inicio))) {
-            const abierta = ['view-perfil', 'view-empresa', 'view-mensajes'].map($).find(visible);
+            const abierta = ['view-perfil', 'view-empresa', 'view-almacenamiento', 'view-mensajes'].map($).find(visible);
             if (abierta && !(await puedeCerrar(abierta))) return true;
             const home = $('nav-midia') || $('nav-home');
             if (home) { home.click(); return true; }

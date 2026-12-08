@@ -59,7 +59,7 @@
     if(filtroFechaDiario) filtroFechaDiario.value = getTodayLocalString();
 
     function hideAllViews() {
-        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa].forEach(v => {
+        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-almacenamiento')].forEach(v => {
             if (v) { v.classList.add('hidden'); v.classList.remove('flex'); }
         });
         [navMiDia, navHome, navPartes, navBitacora, navMateriales, navClientes, navEmpleados].forEach(nav => {
@@ -125,6 +125,9 @@
     const itemEmpleados = document.getElementById('menu-item-empleados');
     if (itemEmpleados) itemEmpleados.addEventListener('click', () => { cerrarMenuPerfil(); if (navEmpleados) navEmpleados.click(); });
     if (itemEmpresa) itemEmpresa.addEventListener('click', () => abrirVistaCuenta(viewEmpresa, () => window.BomiCuenta && window.BomiCuenta.abrirEmpresa()));
+    // Almacenamiento de Cloudflare y Drive: solo SuperAdmin
+    const itemAlmacen = document.getElementById('menu-item-almacenamiento');
+    if (itemAlmacen) itemAlmacen.addEventListener('click', () => abrirVistaCuenta(document.getElementById('view-almacenamiento'), () => window.BomiCuenta && window.BomiCuenta.abrirAlmacenamiento()));
     window.addEventListener('perfilActualizado', actualizarNombreHeader);
     window.addEventListener('empleadosActualizados', () => { actualizarNombreHeader(); loadOperariosList(); });
     window.addEventListener('empresaActualizada', (e) => { if (headerAppTitle && e.detail && e.detail.nombre) headerAppTitle.textContent = e.detail.nombre; });
@@ -158,6 +161,12 @@
             const admin = rol === 'admin' || rol === 'superadmin';
             empresaItem.classList.toggle('hidden', !admin);
             empresaItem.classList.toggle('flex', admin);
+        }
+        const almacenItem = document.getElementById('menu-item-almacenamiento');
+        if (almacenItem) {
+            const superAdmin = (window.currentUserProfile ? (window.currentUserProfile.rol || '').trim().toLowerCase() : '') === 'superadmin';
+            almacenItem.classList.toggle('hidden', !superAdmin);
+            almacenItem.classList.toggle('flex', superAdmin);
         }
     }
 

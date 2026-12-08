@@ -1,5 +1,5 @@
 // js/modules/cuenta.js
-// Pantallas del menú superior: "Mi Perfil" (todos) y "Logotipo y empresa" (Admin/SuperAdmin).
+// Pantallas del menú superior: "Mi Perfil" (todos), "Logotipo y empresa" (Admin/SuperAdmin) y "Almacenamiento" (SuperAdmin).
 // Script clásico: expone window.BomiCuenta. Depende de `supabaseClient` y `window.currentUserProfile`.
 (function () {
     'use strict';
@@ -490,6 +490,82 @@
         }
     }
 
+
+    // ---------- Almacenamiento (solo SuperAdmin) ----------
+    // Lo mide la función `fotos-obra` (acción «almacenamiento»): Cloudflare R2 y el Drive de las copias.
+    const esSuper = () => String(yo()?.rol ?? '').trim().toLowerCase() === 'superadmin';
+    const ALMACENES = {
+        r2: { icono: 'cloud', titulo: 'Cloudflare R2', sub: 'Fotos y pizarras de la app', base: 1e9, margen: 'Aviso cuando falten 2 GB.',
+            alLimite: 'Al pasar de 10 GB la app sigue funcionando, pero Cloudflare cobra cada GB de más (unos 0,015 $ al mes por GB).' },
+        drive: { icono: 'add_to_drive', titulo: 'Google Drive', sub: 'Copias de partes, fotos y pizarras', base: 2 ** 30, margen: 'Aviso cuando falte 1 GB.',
+            alLimite: 'Google cuenta junto Drive, Gmail y Google Fotos. Si se llena no cobra solo: las copias dejan de guardarse en Drive hasta liberar espacio o ampliarlo.' },
+    };
+    const numGb = (b, base) => (b / base).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    const fechaHora = (v) => v ? new Date(v).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+
+    function htmlAlmacen(id, f) {
+        const a = ALMACENES[id];
+        const usado = f && f.usado_bytes != null ? Number(f.usado_bytes) : null;
+        const limite = f && f.limite_bytes != null ? Number(f.limite_bytes) : null;
+        const aviso = f && f.aviso_bytes != null ? Number(f.aviso_bytes) : null;
+        let cuerpo = '';
+        if (usado != null) {
+            const pct = limite ? Math.min(100, (usado / limite) * 100) : 0;
+            const cerca = aviso != null && usado >= aviso;
+            const lleno = limite && usado >= limite;
+            const color = lleno ? 'bg-red-600' : cerca ? 'bg-amber-500' : 'bg-emerald-600';
+            cuerpo += `
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-2xl font-semibold" data-usado="${id}">${numGb(usado, a.base)} GB</span>
+                    <span class="text-sm text-slate-500">${limite ? 'de ' + numGb(limite, a.base) + ' GB' + (id === 'r2' ? ' gratis' : '') : 'sin límite'}</span>
+                </div>
+                ${limite ? `<div class="h-3 w-full rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><div class="h-full ${color}" style="width:${Math.max(pct, 1).toFixed(1)}%"></div></div>
+                <p class="text-sm ${cerca ? 'text-amber-700 dark:text-amber-300 font-medium' : 'text-slate-600 dark:text-slate-300'}" data-queda="${id}">${lleno ? 'Límite superado.' : 'Quedan ' + numGb(limite - usado, a.base) + ' GB (' + pct.toFixed(1).replace('.', ',') + ' % usado).'}</p>` : ''}
+                ${f.archivos != null ? `<p class="text-xs text-slate-500">${Number(f.archivos).toLocaleString('es-ES')} archivos</p>` : ''}`;
+        } else {
+            cuerpo += '<p class="text-sm text-slate-500">Todavía no hay ninguna medida.</p>';
+        }
+        if (f && f.error) cuerpo += `<p class="text-sm rounded-xl p-3 text-red-600 bg-red-50 dark:text-red-400 dark:bg-red-950">${esc(f.error)}</p>`;
+        cuerpo += `<p class="text-xs text-slate-500">${esc(a.margen)} ${esc(a.alLimite)}</p>
+                   <p class="text-xs text-slate-400">Comprobado: ${fechaHora(f && f.comprobado_at)}${f && f.avisado_at ? ' · Último aviso: ' + fechaHora(f.avisado_at) : ''}</p>`;
+        return `<div class="${tarjeta}" data-almacen="${id}">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-blue-600">${a.icono}</span>
+                <div class="flex flex-col"><span class="font-semibold">${a.titulo}</span><span class="text-xs text-slate-500">${a.sub}</span></div></div>
+            ${cuerpo}</div>`;
+    }
+
+    async function abrirAlmacenamiento() {
+        const vista = document.getElementById('view-almacenamiento');
+        if (!vista) return;
+        const titulo = cabecera('cloud', 'Almacenamiento');
+        if (!esSuper()) { vista.innerHTML = `${titulo}<p class="text-slate-500">Solo un SuperAdmin puede ver esta sección.</p>`; return; }
+        vista.innerHTML = `${titulo}<p class="text-sm text-slate-500" id="almacen-cargando">Midiendo el espacio usado… (puede tardar unos segundos)</p>`;
+        let filas = [], fallo = '';
+        try {
+            const { data, error } = await db().functions.invoke('fotos-obra', { body: { accion: 'almacenamiento' } });
+            if (error) {
+                let msg = error.message;
+                try { const d = await error.context.json(); if (d && d.error) msg = d.error; } catch (e) { /* sin detalle */ }
+                throw new Error(msg);
+            }
+            if (data && data.error) throw new Error(data.error);
+            filas = (data && data.estado) || [];
+        } catch (ex) {
+            const m = String(ex.message || ex);
+            fallo = /desconocida|almacenamiento_estado|relation|does not exist/i.test(m)
+                ? 'Falta activarlo en Supabase (ejecutar el SQL y actualizar la función «fotos-obra»).'
+                : /fetch|network|conexi/i.test(m) ? 'Sin conexión: no se puede medir ahora.' : m;
+        }
+        const de = (id) => filas.find((f) => f.id === id) || null;
+        vista.innerHTML = `${titulo}
+            <p class="text-sm text-slate-500">Solo lo ven los SuperAdmin. Se comprueba solo cada mañana y, si se acerca al límite, os llega un aviso.</p>
+            ${fallo ? `<p id="almacen-error" class="text-sm rounded-xl p-3 text-red-600 bg-red-50 dark:text-red-400 dark:bg-red-950">${esc(fallo)}</p>` : ''}
+            ${htmlAlmacen('r2', de('r2'))}
+            ${htmlAlmacen('drive', de('drive'))}
+            <button type="button" id="almacen-actualizar" class="${BTN} flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">refresh</span> Actualizar</button>`;
+        document.getElementById('almacen-actualizar').addEventListener('click', abrirAlmacenamiento);
+    }
+
     window.addEventListener('userLoggedIn', () => { asegurarIconos(); });
-    window.BomiCuenta = { abrirPerfil, abrirEmpresa, asegurarIconos, letraDesdePerfil };
+    window.BomiCuenta = { abrirPerfil, abrirEmpresa, abrirAlmacenamiento, asegurarIconos, letraDesdePerfil };
 })();

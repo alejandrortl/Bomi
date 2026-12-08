@@ -1,4 +1,5 @@
-// Bomi: guarda en Google Drive los PDF de los partes bloqueados y las fotos de obra.
+// Bomi: guarda en Google Drive los PDF de los partes bloqueados, las fotos de obra y las pizarras,
+// y dice cuánto espacio queda en el Drive (para el aviso a los SuperAdmin).
 // Se pega en script.google.com (con la cuenta de Google del Drive que sincroniza el WD) y se implementa
 // como "Aplicación web" (Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario).
 // Las Edge Functions de Supabase (`guardar-parte-nube` y `fotos-obra`) le mandan cada archivo con la CLAVE de abajo.
@@ -13,6 +14,8 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (CLAVE.indexOf('CAMBIA-ESTO') === 0 || d.clave !== CLAVE) return respuesta({ error: 'Clave incorrecta' });
+    // Espacio usado y límite de la cuenta (Google cuenta junto Drive, Gmail y Fotos). Bytes; límite -1 = sin límite.
+    if (d.accion === 'almacenamiento') return respuesta({ usado: DriveApp.getStorageUsed(), limite: DriveApp.getStorageLimit() });
     // Carpeta principal y subcarpetas (partes: año / primer operario; fotos: cliente / obra); las que no existen se crean.
     const principal = d.carpeta === 'Bomi - Fotos' ? 'Bomi - Fotos' : CARPETA_PRINCIPAL;
     let carpeta = buscarOCrear(DriveApp.getRootFolder(), principal);

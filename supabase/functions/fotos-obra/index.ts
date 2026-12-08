@@ -11,6 +11,9 @@
 //                            Con tipo 'pizarras', las pizarras: Bomi - Fotos / <Cliente> / <Obra> / Pizarras / archivo.jpg
 //  - leer    { clave }     → devuelve la imagen (para editar una pizarra con su foto de fondo o meterla en un PDF).
 //  - estado                → si R2 y Drive están configurados.
+//  - almacenamiento        → (solo SuperAdmin) espacio usado y límite gratuito de R2 y de Drive; avisa si hace falta.
+//  - vigilar (cabecera x-accion: vigilar; cuerpo { clave }) → lo mismo, llamado cada día por la base de datos (pg_cron) con la clave de `ajustes_internos`.
+//                            Avisa (push) a los SuperAdmin cuando faltan 2 GB para el límite de R2 o 1 GB para el de Drive.
 //
 // Secretos: R2_ENDPOINT (la URL "S3 API" del bucket), R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY;
 // y para Drive los mismos que `guardar-parte-nube`: GOOGLE_SCRIPT_URL y GOOGLE_SCRIPT_CLAVE.
@@ -80,6 +83,102 @@ function aBase64(u: Uint8Array): string {
 }
 const limpio = (s: unknown, max: number) => String(s ?? '').replace(/[\\/:*?"<>|#%\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.]+/, '').trim().slice(0, max);
 
+// ---------- Almacenamiento: uso y límites ----------
+// R2: 10 GB gratis al mes (Cloudflare cuenta GB-mes). Se usa 1 GB = 1.000.000.000 bytes: así el aviso llega antes, nunca tarde.
+const R2_LIMITE = 10e9;
+const R2_MARGEN = 2e9;
+// Drive: Google da el límite exacto en bytes y llama «GB» a 1.073.741.824 bytes (15 GB gratis = 16.106.127.360 bytes).
+const DRIVE_MARGEN = 2 ** 30;
+const REAVISAR_MS = 7 * 86400000;   // mientras siga cerca del límite, se recuerda una vez por semana
+
+async function r2Uso(): Promise<{ usado: number; archivos: number }> {
+  let base = (Deno.env.get('R2_ENDPOINT') ?? '').replace(/\/+$/, '');
+  if (base.endsWith('/' + bucket())) base = base.slice(0, -bucket().length - 1);
+  let usado = 0, archivos = 0, token = '';
+  for (let pagina = 0; pagina < 500; pagina++) {
+    const url = `${base}/${bucket()}?list-type=2&max-keys=1000` + (token ? '&continuation-token=' + encodeURIComponent(token) : '');
+    const r = await r2().fetch(url);
+    const xml = await r.text();
+    if (!r.ok) throw new Error(`Cloudflare R2: error ${r.status} al leer el espacio usado.`);
+    for (const m of xml.matchAll(/<Size>(\d+)<\/Size>/g)) { usado += Number(m[1]); archivos++; }
+    const sig = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) : null;
+    if (!sig) break;
+    token = sig[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  }
+  return { usado, archivos };
+}
+
+async function driveUso(): Promise<{ usado: number; limite: number }> {
+  const r = await fetch(Deno.env.get('GOOGLE_SCRIPT_URL')!, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ clave: Deno.env.get('GOOGLE_SCRIPT_CLAVE'), accion: 'almacenamiento' }),
+  });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d) throw new Error('Google Drive no responde (' + r.status + ').');
+  if (d.error || typeof d.usado !== 'number') {
+    // El script antiguo no sabe esta acción: intenta guardar un archivo vacío y falla.
+    throw new Error('Falta actualizar el script de Google Drive (ver instrucciones).');
+  }
+  return { usado: d.usado, limite: typeof d.limite === 'number' ? d.limite : 0 };
+}
+
+type Medida = { id: 'r2' | 'drive'; usado: number | null; limite: number | null; aviso: number | null; error: string | null; archivos?: number };
+
+const gb = (b: number, base: number) => (b / base).toLocaleString('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
+// Guarda la medida y, si está cerca del límite, avisa a todos los SuperAdmin (una vez y luego cada semana).
+async function guardarYAvisar(m: Medida, ahora: Date): Promise<{ comprobado_at: string; avisado_at: string | null }> {
+  const { data: antes } = await sb.from('almacenamiento_estado').select('avisado_at').eq('id', m.id).maybeSingle();
+  let avisado = (antes?.avisado_at as string | null) ?? null;
+  if (m.usado != null && m.limite && m.aviso != null) {
+    if (m.usado >= m.aviso) {
+      if (!avisado || ahora.getTime() - new Date(avisado).getTime() >= REAVISAR_MS) {
+        const base = m.id === 'r2' ? 1e9 : 2 ** 30;
+        const queda = Math.max(0, m.limite - m.usado);
+        const titulo = m.id === 'r2' ? 'Cloudflare casi en el límite gratis' : 'Google Drive casi lleno';
+        const mensaje = m.id === 'r2'
+          ? `Fotos y pizarras (Cloudflare R2): ${gb(m.usado, base)} de ${gb(m.limite, base)} GB gratis. Quedan ${gb(queda, base)} GB; a partir de ahí Cloudflare cobra cada GB de más.`
+          : `Google Drive: ${gb(m.usado, base)} de ${gb(m.limite, base)} GB. Quedan ${gb(queda, base)} GB; cuando se llene, las copias de partes, fotos y pizarras dejarán de guardarse en Drive.`;
+        const { data: supers } = await sb.from('perfiles').select('id').eq('rol', 'SuperAdmin').eq('activo', true).or('en_papelera.is.null,en_papelera.eq.false');
+        if (supers && supers.length) {
+          await sb.from('notificaciones').insert(supers.map((p: { id: string }) => ({ user_id: p.id, titulo, mensaje })));
+        }
+        avisado = ahora.toISOString();
+      }
+    } else {
+      avisado = null;   // ha bajado: si vuelve a acercarse, se avisa otra vez
+    }
+  }
+  const fila = { id: m.id, usado_bytes: m.usado, limite_bytes: m.limite, aviso_bytes: m.aviso, archivos: m.archivos ?? null, error: m.error, comprobado_at: ahora.toISOString(), avisado_at: avisado };
+  // Si falla la medida se conservan los últimos números buenos y solo se apunta el error.
+  const { error } = m.error
+    ? await sb.from('almacenamiento_estado').upsert({ id: m.id, error: m.error, comprobado_at: fila.comprobado_at })
+    : await sb.from('almacenamiento_estado').upsert(fila);
+  if (error) throw new Error('No se pudo guardar el estado del almacenamiento: ' + error.message);
+  return { comprobado_at: fila.comprobado_at, avisado_at: avisado };
+}
+
+async function comprobarAlmacenamiento() {
+  const ahora = new Date();
+  const medidas: Medida[] = [];
+  if (r2Configurado()) {
+    try { const u = await r2Uso(); medidas.push({ id: 'r2', usado: u.usado, archivos: u.archivos, limite: R2_LIMITE, aviso: R2_LIMITE - R2_MARGEN, error: null }); }
+    catch (e) { medidas.push({ id: 'r2', usado: null, limite: R2_LIMITE, aviso: R2_LIMITE - R2_MARGEN, error: String((e as Error).message ?? e).slice(0, 300) }); }
+  } else medidas.push({ id: 'r2', usado: null, limite: R2_LIMITE, aviso: R2_LIMITE - R2_MARGEN, error: 'Cloudflare R2 no está configurado.' });
+  if (driveConfigurado()) {
+    try {
+      const u = await driveUso();
+      // Límite 0 o negativo = sin límite (algunas cuentas de empresa): no se avisa.
+      const lim = u.limite > 0 ? u.limite : null;
+      medidas.push({ id: 'drive', usado: u.usado, limite: lim, aviso: lim ? lim - DRIVE_MARGEN : null, error: null });
+    } catch (e) { medidas.push({ id: 'drive', usado: null, limite: null, aviso: null, error: String((e as Error).message ?? e).slice(0, 300) }); }
+  } else medidas.push({ id: 'drive', usado: null, limite: null, aviso: null, error: 'Google Drive no está configurado.' });
+  for (const m of medidas) await guardarYAvisar(m, ahora);
+  const { data } = await sb.from('almacenamiento_estado').select('*');
+  return { estado: data ?? [] };
+}
+
 type Foto = { id: string; cliente: string; obra: string; clave: string; subida_por: string | null; tomada_at: string | null; created_at: string; drive_intentos: number };
 
 // Fotos y pizarras se copian igual; cambia la tabla, las columnas y la carpeta final.
@@ -130,6 +229,15 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405);
   try {
+    // Comprobación diaria desde la base de datos (pg_cron): sin usuario, con la clave guardada en `ajustes_internos`.
+    if (req.headers.get('x-accion') === 'vigilar') {
+      const cuerpo = await req.json().catch(() => ({}));
+      const { data: aj } = await sb.from('ajustes_internos').select('valor').eq('clave', 'cron_almacenamiento').maybeSingle();
+      if (!aj?.valor || typeof cuerpo?.clave !== 'string' || cuerpo.clave !== aj.valor) return json({ error: 'No autorizado' }, 401);
+      await comprobarAlmacenamiento();
+      return json({ ok: true });
+    }
+
     const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
     const { data: u } = await sb.auth.getUser(jwt);
     if (!u?.user) return json({ error: 'Sesión no válida' }, 401);
@@ -153,6 +261,11 @@ Deno.serve(async (req) => {
     const accion = cuerpo?.accion;
 
     if (accion === 'estado') return json({ r2: r2Configurado(), drive: driveConfigurado(), admin: esAdmin });
+
+    if (accion === 'almacenamiento') {
+      if (perfil.rol !== 'SuperAdmin') return json({ error: 'Solo un SuperAdmin puede ver el almacenamiento' }, 403);
+      return json(await comprobarAlmacenamiento());
+    }
 
     if (accion === 'enlaces') {
       if (!r2Configurado()) return json({ error: 'El almacén de fotos (R2) aún no está configurado.', codigo: 'sin_configurar' }, 503);
