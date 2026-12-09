@@ -80,7 +80,9 @@
 
     // ---------- Búsqueda ----------
     const textoCliente = (c) => [nombreCliente(c), ...contactosCliente(c).flatMap((k) => [k.nombre, k.telefono])].join(' ');
-    const textoObra = (o) => [o.nombre, o.direccion, o.localidad, ...contactosObra(o).flatMap((k) => [k.nombre, k.telefono])].join(' ');
+    // N.º de pedido: solo Admin y SuperAdmin (a un Operario BomiPedidos le devuelve siempre '').
+    const pedidoDe = (o) => (window.BomiPedidos ? window.BomiPedidos.deObra(o.id) : '');
+    const textoObra = (o) => [o.nombre, o.direccion, o.localidad, pedidoDe(o), ...contactosObra(o).flatMap((k) => [k.nombre, k.telefono])].join(' ');
     const coincide = (texto, tokens) => { const t = norm(texto); return tokens.every((k) => t.includes(k)); };
 
     function filtrar() {
@@ -129,6 +131,7 @@
                 <div class="min-w-0 flex flex-col gap-1">
                     <h4 class="font-semibold text-sm"><button type="button" data-accion="historial" data-id="${esc(o.id)}" ${extra} aria-expanded="${abierta}" class="flex items-center gap-1 text-left hover:underline"><span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400">construction</span><span class="break-words">${esc(o.nombre)}</span></button></h4>
                     ${direccionHtml(o.direccion, o.localidad)}
+                    ${admin && pedidoDe(o) ? `<p class="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1" data-pedido><span class="material-symbols-outlined text-[16px] text-slate-400">tag</span>N.º de pedido: <strong>${esc(pedidoDe(o))}</strong></p>` : ''}
                 </div>
                 <div class="flex gap-1 shrink-0">
                     ${btnAccion('editar-obra', o.id, 'edit', 'Editar obra', extra)}
@@ -346,6 +349,7 @@
     async function cargar() {
         const cont = document.getElementById('clientes-lista');
         if (cont && !clientes.length) cont.innerHTML = spinner;
+        const pedidos = window.BomiPedidos ? window.BomiPedidos.cargar(true).catch(() => {}) : null;
         const { data, error } = await db().from('clientes').select(`
             id, nombre, nombre_cliente,
             contactos_clientes ( id, nombre, telefono ),
@@ -359,6 +363,7 @@
         clientes = (data || []).sort((a, b) => nombreCliente(a).localeCompare(nombreCliente(b), 'es', { sensitivity: 'base' }));
         clientes.forEach((c) => (c.obras || []).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' })));
         if (hist && !datosObra()) hist = null;
+        if (pedidos) await pedidos;
         pintarLista();
         actualizarDatalist();
         if (hist) cargarHistorial();
@@ -429,6 +434,7 @@
                     <div class="flex flex-col gap-1 flex-1"><label for="f-obra-direccion" class="text-xs font-medium">Dirección</label><input id="f-obra-direccion" type="text" required value="${esc(obra?.direccion)}" class="${INPUT}"></div>
                     <div class="flex flex-col gap-1 flex-1"><label for="f-obra-localidad" class="text-xs font-medium">Localidad</label><input id="f-obra-localidad" type="text" required value="${esc(obra?.localidad)}" class="${INPUT}"></div>
                 </div>
+                ${esAdmin() && window.BomiPedidos ? `<div class="flex flex-col gap-1"><label for="f-obra-pedido" class="text-xs font-medium">N.º de pedido (opcional, máx. ${window.BomiPedidos.MAX} caracteres)</label><input id="f-obra-pedido" type="text" maxlength="${window.BomiPedidos.MAX}" autocomplete="off" value="${esc(obra ? pedidoDe(obra) : '')}" class="${INPUT} sm:max-w-[14rem]"><p class="text-xs text-slate-500 dark:text-slate-400">Solo lo ven los administradores.</p></div>` : ''}
                 ${editorContactos('f-contactos-obra', 'Persona de contacto y teléfono (opcional)', obra ? contactosObra(obra) : [])}
             </section>`;
         }
@@ -561,6 +567,7 @@
         const oLoc = val('f-obra-localidad');
         if (!nombre) throw new Error('Indica el nombre del cliente.');
         if (!oNombre || !oDir || !oLoc) throw new Error('La obra necesita nombre, dirección y localidad.');
+        comprobarPedido();
         const existente = buscarClientePorNombre(nombre);
         if (existente && (existente.obras || []).some((o) => norm(o.nombre) === norm(oNombre))) {
             throw new Error(`«${nombreCliente(existente)}» ya tiene una obra llamada «${oNombre}».`);
@@ -578,7 +585,28 @@
         const [obra] = await exigir(db().from('obras').insert([{ cliente_id: clienteId, nombre: oNombre, direccion: oDir, localidad: oLoc }]).select('id'), 'No se pudo crear la obra.');
         if (contCli.length) await exigir(db().from('contactos_clientes').insert(contCli.map((k) => ({ cliente_id: clienteId, nombre: k.nombre, telefono: k.telefono }))).select('id'), 'No se pudieron guardar los contactos del cliente.');
         if (contObra.length) await exigir(db().from('contactos_obras').insert(contObra.map((k) => ({ obra_id: obra.id, nombre: k.nombre, telefono: k.telefono }))).select('id'), 'No se pudieron guardar los contactos de la obra.');
+        await guardarPedido(obra.id);
     }
+
+    // N.º de pedido de la obra (solo Admin y SuperAdmin; la base de datos tampoco deja a un Operario).
+    async function guardarPedido(obraId) {
+        const input = document.getElementById('f-obra-pedido');
+        if (!input || !esAdmin() || !window.BomiPedidos) return;
+        const quien = [window.currentUserProfile?.nombre, window.currentUserProfile?.apellido].filter(Boolean).join(' ');
+        await window.BomiPedidos.guardarObra(obraId, input.value, quien);
+    }
+
+    function comprobarPedido() {
+        const input = document.getElementById('f-obra-pedido');
+        if (!input || !window.BomiPedidos) return;
+        if (input.value.trim().length > window.BomiPedidos.MAX) throw new Error('El N.º de pedido tiene como máximo ' + window.BomiPedidos.MAX + ' caracteres.');
+        if (input.value.trim() !== pedidoActualForm() && !window.BomiPedidos.disponible()) throw new Error('Para guardar el N.º de pedido falta ejecutar en Supabase el SQL del número de pedido. Deja la casilla como estaba para guardar el resto.');
+    }
+    const pedidoActualForm = () => {
+        const cli = modalEstado && modalEstado.clienteId ? buscarCliente(modalEstado.clienteId) : null;
+        const o = cli && modalEstado.obraId ? (cli.obras || []).find((x) => x.id === modalEstado.obraId) : null;
+        return o ? pedidoDe(o) : '';
+    };
 
     async function guardarCliente() {
         const { clienteId, contactosClienteOrig } = modalEstado;
@@ -597,6 +625,7 @@
         const dir = val('f-obra-direccion');
         const loc = val('f-obra-localidad');
         if (!nombre || !dir || !loc) throw new Error('La obra necesita nombre, dirección y localidad.');
+        comprobarPedido();
         if ((cli.obras || []).some((o) => o.id !== obraId && norm(o.nombre) === norm(nombre))) {
             throw new Error(`«${nombreCliente(cli)}» ya tiene una obra llamada «${nombre}».`);
         }
@@ -606,6 +635,7 @@
         await exigir(db().from('obras').update({
             nombre, direccion: dir, localidad: loc, contacto_nombre: null, contacto_telefono: null,
         }).eq('id', obraId).select('id'), 'No se pudo guardar la obra.');
+        await guardarPedido(obraId);
     }
 
     async function enviar(e) {

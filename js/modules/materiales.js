@@ -179,7 +179,7 @@
     const avisarRecibido = (r, quien) => avisarCreador(r, 'Material recibido', `${quien} ha marcado como recibido el material de ${r.cliente} · ${r.obra}.`);
 
     // ---------- Búsqueda ----------
-    const texto = (r) => [r.created_by, r.cliente, r.obra, r.direccion, r.localidad, r.estado, pedidoPor(r), entregaDe(r) && ENTREGAS[entregaDe(r)].corto, r.notas, estadoDe(r)].concat((r.materiales_pedidos || []).map((p) => p.proveedor))
+    const texto = (r) => [r.created_by, r.cliente, r.obra, r.direccion, r.localidad, r.estado, pedidoPor(r), entregaDe(r) && ENTREGAS[entregaDe(r)].corto, r.notas, estadoDe(r), window.BomiPedidos ? window.BomiPedidos.texto(r.cliente, r.obra) : ''].concat((r.materiales_pedidos || []).map((p) => p.proveedor))
         .concat(lineasDe(r).flatMap((l) => [l.material, l.referencia])).join(' ');
     // ---------- Preferencia: todas / las pedidas por mí (se guarda en el usuario; por defecto, las mías) ----------
     const CLAVE_LOCAL = 'bomi_materiales_solo_mias';
@@ -280,6 +280,7 @@
     async function cargar() {
         const cont = document.getElementById('materiales-lista');
         if (cont && !solicitudes.length) cont.innerHTML = spinner;
+        if (window.BomiPedidos) window.BomiPedidos.cargar();
         const btnCat = document.getElementById('btn-mat-catalogo');
         if (btnCat) btnCat.style.display = esAdmin() ? '' : 'none';
         const btnProv = document.getElementById('btn-mat-proveedores');
@@ -1491,6 +1492,7 @@
             else if (modo) cerrarModal();
         });
         window.addEventListener('clientesActualizados', () => { clientesViejos = true; });
+        window.addEventListener('pedidosActualizados', () => { if (iniciado && busqueda.trim()) pintarLista(); });
         window.addEventListener('bomiSincronizado', () => { if (iniciado) cargar().catch(() => {}); });
     }
 

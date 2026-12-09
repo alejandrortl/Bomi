@@ -863,6 +863,7 @@
             return;
         }
         allTareas = data || [];
+        if (window.BomiPedidos) window.BomiPedidos.cargar();   // N.º de pedido para el buscador (solo Admin y SuperAdmin)
         tareasCargadas = true;
         renderTareas();
         window.dispatchEvent(new CustomEvent('bomiTareasCambiadas'));
@@ -870,6 +871,7 @@
     }
 
     if(searchTareasInput) searchTareasInput.addEventListener('input', renderTareas);
+    window.addEventListener('pedidosActualizados', () => { if (searchTareasInput && searchTareasInput.value.trim()) renderTareas(); });
     if(filtroFechaDiario) filtroFechaDiario.addEventListener('change', renderTareas);
 
     // ---- Día de la agenda: flechas ◀ ▶, botón «Hoy» y nombre del día (Hoy, Mañana, Ayer o el día de la semana) ----
@@ -995,7 +997,7 @@
             if (searchTxt === '') {
                 if (tFecha !== fechaSelect && !esArrastrada(t)) return false;
             } else {
-                const fullText = `${t.cliente || ''} ${t.obra || ''} ${t.direccion || ''} ${t.localidad || ''} ${t.operario_asignado || ''} ${t.fecha || ''} ${t.notas || ''} ${t.created_by || ''} ${listaSub(t).map((x) => x.texto).join(' ')}`.toLowerCase();
+                const fullText = `${t.cliente || ''} ${t.obra || ''} ${t.direccion || ''} ${t.localidad || ''} ${t.operario_asignado || ''} ${t.fecha || ''} ${t.notas || ''} ${t.created_by || ''} ${listaSub(t).map((x) => x.texto).join(' ')} ${window.BomiPedidos ? window.BomiPedidos.texto(t.cliente, t.obra) : ''}`.toLowerCase();
                 if (!fullText.includes(searchTxt)) return false;
             }
             return true;

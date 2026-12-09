@@ -175,7 +175,12 @@
     const primerOperario = (p) => limpioArchivo(ops(p)[0] && ops(p)[0].operario_nombre).slice(0, 80) || 'Sin operario';
     const chipSemana = (p) => { const s = semanaDe(p); return s ? `<span class="ml-1 text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 rounded-full px-2 py-0.5" title="Semana ${s} del año">S${s}</span>` : ''; };
 
-    const texto = (p) => [p.cliente, p.obra, p.direccion, p.localidad, fuera(p) ? 'fuera de presupuesto' : ''].concat(ops(p).map((o) => o.operario_nombre)).join(' ');
+    // N.º de pedido (solo Admin y SuperAdmin; a un Operario BomiPedidos le devuelve siempre '').
+    const Ped = () => window.BomiPedidos;
+    const pedidoParte = (p) => (Ped() ? Ped().deParte(p.id) : '');                       // el que se guardó al bloquearlo
+    const pedidoObra = (p) => (Ped() ? Ped().porNombres(p.cliente, p.obra) : '');        // el que tiene ahora la obra
+    const chipPedido = (n) => n ? `<span class="inline-flex items-center gap-0.5 text-xs font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 rounded-full px-2 py-0.5 ml-1" title="N.º de pedido"><span class="material-symbols-outlined text-[14px]">tag</span>${esc(n)}</span>` : '';
+    const texto = (p) => [p.cliente, p.obra, p.direccion, p.localidad, fuera(p) ? 'fuera de presupuesto' : '', Ped() ? Ped().texto(p.cliente, p.obra, p.id) : ''].concat(ops(p).map((o) => o.operario_nombre)).join(' ');
     function filtrar() {
         // "S25" o "semana 25" buscan exactamente la semana 25; el resto de palabras buscan en el texto del parte.
         const tokens = norm(busqueda).replace(/\bsemana\s*(\d{1,2})\b/g, 's$1').split(' ').filter(Boolean);
@@ -200,7 +205,7 @@
             <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0 flex flex-col gap-1">
                     ${fuera(p) ? chipFuera() : ''}
-                    <p class="text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">event</span>${esc(fechaES(p.fecha))}${chipSemana(p)}${p.bloqueado ? ' <span class="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-300 ml-1"><span class="material-symbols-outlined text-[16px]">lock</span>Bloqueado</span>' : ''}</p>
+                    <p class="text-xs font-semibold text-blue-700 dark:text-blue-300 flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">event</span>${esc(fechaES(p.fecha))}${chipSemana(p)}${p.bloqueado ? ' <span class="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-300 ml-1"><span class="material-symbols-outlined text-[16px]">lock</span>Bloqueado</span>' : ''}${chipPedido(pedidoParte(p))}</p>
                     <h3 class="font-bold text-base break-words">${esc(p.cliente || 'Sin cliente')}</h3>
                     <p class="text-sm font-semibold flex items-center gap-1 text-slate-700 dark:text-slate-200"><span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400">construction</span><span class="break-words">${esc(p.obra || 'Sin obra')}</span></p>
                     ${direccionHtml(p.direccion, p.localidad)}
@@ -297,6 +302,7 @@
             cargarEmpleados().catch(() => {}),
             cargarCatalogo().catch(() => {}),
             cargarNube().catch(() => {}),
+            (Ped() ? Ped().cargar(true) : Promise.resolve()).catch(() => {}),
             cargarHoras().catch(() => { horasFilas = null; }),
             Promise.resolve().then(() => horasAnio.clear()),   // las horas del año se vuelven a pedir al abrir la ventana
         ]);
@@ -1053,6 +1059,15 @@
         return l.map((x) => `<p class="text-xs text-slate-500">${x}</p>`).join('');
     }
 
+    // Solo Admin y SuperAdmin: el número guardado en el parte (bloqueado) o, si aún no está bloqueado, el de la obra.
+    function htmlPedido(p) {
+        if (!esAdmin()) return '';
+        const guardado = pedidoParte(p);
+        const n = guardado || (p.bloqueado ? '' : pedidoObra(p));
+        if (!n) return p.bloqueado ? '' : '<p class="text-xs text-slate-500 flex items-center gap-1" data-pedido><span class="material-symbols-outlined text-[16px]">tag</span>La obra aún no tiene N.º de pedido: se pedirá al bloquear.</p>';
+        return `<p class="text-sm flex items-center gap-1" data-pedido><span class="material-symbols-outlined text-[18px] text-slate-500">tag</span>N.º de pedido: <strong>${esc(n)}</strong>${guardado ? '' : '<span class="text-xs text-slate-500">(de la obra)</span>'}</p>`;
+    }
+
     async function abrirVista(id) {
         const p = partes.find((x) => x.id === id);
         if (!p) return;
@@ -1068,6 +1083,7 @@
                 <h3 class="font-bold text-lg break-words">${esc(p.cliente || 'Sin cliente')}</h3>
                 <p class="font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400">construction</span><span class="break-words">${esc(p.obra || 'Sin obra')}</span></p>
                 ${direccionHtml(p.direccion, p.localidad)}
+                ${htmlPedido(p)}
             </div>
             <div class="flex flex-col gap-1"><span class="text-xs font-medium">Operarios y horas</span>${tablaOperarios(p)}</div>
             <div class="flex flex-col gap-1"><span class="text-xs font-medium">Trabajo realizado</span>${p.detalle_trabajo ? `<p class="text-sm whitespace-pre-wrap break-words">${esc(p.detalle_trabajo)}</p>` : '<p class="text-sm text-slate-500">Sin descripción.</p>'}</div>
@@ -1086,20 +1102,41 @@
     }
 
     // El bloqueo es definitivo: un parte bloqueado ya no se puede editar, eliminar ni desbloquear.
+    // Antes de bloquear hace falta el N.º de pedido: si la obra ya tiene, se usa ese; si no, se pide y se guarda también
+    // en la obra. El número queda copiado en el parte (y en el PDF que se guarda en la nube).
     async function bloquear(id) {
         if (window.refrescarPerfil) await window.refrescarPerfil(true);
         if (!esAdmin()) return;
         const p = partes.find((x) => x.id === id);
         if (!p || p.bloqueado) return;
-        if (!(await BomiDialogo.confirmar('¿Bloquear este parte?\n\nUna vez bloqueado NO se podrá editar, eliminar ni desbloquear.'))) return;
         const err = document.getElementById('par-error');
         const msg = 'No se pudo bloquear: no tienes permiso o el parte ya no existe.';
+        const AVISO = 'Una vez bloqueado NO se podrá editar, eliminar ni desbloquear.';
+        const P = Ped();
+        if (P) await P.cargar(true);
+        const conPedido = !!P && P.disponible();
         try {
-            try {
-                await exigir(db().from('partes_trabajo').update({ bloqueado: true, bloqueado_por: miNombre(), bloqueado_at: new Date().toISOString() }).eq('id', id).select('id'), msg);
-            } catch (ex) {
-                if (!columnaFalta(ex)) throw ex;
-                await exigir(db().from('partes_trabajo').update({ bloqueado: true }).eq('id', id).select('id'), msg);
+            if (conPedido) {
+                const idObra = P.obraId(p.cliente, p.obra);
+                let numero = idObra ? P.deObra(idObra) : '';
+                if (numero) {
+                    if (!(await BomiDialogo.confirmar(`¿Bloquear este parte?\n\nN.º de pedido de la obra: ${numero}\n\n${AVISO}`))) return;
+                } else {
+                    numero = await P.pedir({ texto: (idObra
+                        ? `La obra «${p.obra || 'sin obra'}» no tiene N.º de pedido. Escríbelo para bloquear el parte; se guardará también en la obra.`
+                        : 'Escribe el N.º de pedido para bloquear el parte. (No encuentro esta obra en Clientes, así que solo se guardará en el parte.)') + '\n\n' + AVISO });
+                    if (!numero) return;
+                }
+                await P.bloquearParte(id, numero, idObra, miNombre());
+            } else {
+                // Aún no se ha ejecutado en Supabase el SQL del número de pedido: se bloquea como antes.
+                if (!(await BomiDialogo.confirmar('¿Bloquear este parte?\n\n' + AVISO))) return;
+                try {
+                    await exigir(db().from('partes_trabajo').update({ bloqueado: true, bloqueado_por: miNombre(), bloqueado_at: new Date().toISOString() }).eq('id', id).select('id'), msg);
+                } catch (ex) {
+                    if (!columnaFalta(ex)) throw ex;
+                    await exigir(db().from('partes_trabajo').update({ bloqueado: true }).eq('id', id).select('id'), msg);
+                }
             }
             await cargar();
             await abrirVista(id);
@@ -1256,6 +1293,7 @@
             { t: 'kv', label: 'Obra', value: p.obra },
             { t: 'kv', label: 'Dirección', value: p.direccion || '—' },
             { t: 'kv', label: 'Localidad', value: p.localidad || '—' },
+            ...(pedidoParte(p) ? [{ t: 'kv', label: 'N.º de pedido', value: pedidoParte(p) }] : []),
             { t: 'h', text: 'Operarios' },
             { t: 'table', cols: [{ title: 'Operario', w: 4 }, { title: 'Horas', w: 1 }], rows: ops(p).map((o) => [o.operario_nombre, o.horas || '']) },
             { t: 'h', text: 'Trabajo realizado' },
@@ -1428,6 +1466,7 @@
             else if (modo) cerrarModal();
         });
         window.addEventListener('clientesActualizados', () => { clientesViejos = true; });
+        window.addEventListener('pedidosActualizados', () => { if (iniciado && partes.length) pintarLista(); });
         window.addEventListener('bomiSincronizado', () => { if (iniciado) cargar().catch(() => {}); });
     }
 

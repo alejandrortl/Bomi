@@ -63,7 +63,8 @@
     }
 
     // ---------- Búsqueda: cliente, obra, dirección, localidad, notas y creador ----------
-    const texto = (r) => [r.cliente, r.obra, r.direccion, r.localidad, r.notas, r.created_by].join(' ');
+    // Admin y SuperAdmin también encuentran por el N.º de pedido de la obra.
+    const texto = (r) => [r.cliente, r.obra, r.direccion, r.localidad, r.notas, r.created_by, window.BomiPedidos ? window.BomiPedidos.texto(r.cliente, r.obra) : ''].join(' ');
     function filtrar() {
         const tokens = norm(busqueda).split(' ').filter(Boolean);
         if (!tokens.length) return registros;
@@ -128,6 +129,7 @@
     async function cargar() {
         const cont = document.getElementById('bitacora-lista');
         if (cont && !registros.length) cont.innerHTML = spinner;
+        if (window.BomiPedidos) window.BomiPedidos.cargar();
         const { data, error } = await db().from('bitacora').select(COLUMNAS).order('created_at', { ascending: false }).limit(LIMITE);
         if (error) {
             if (cont) cont.innerHTML = `<div class="text-center mt-6 flex flex-col items-center gap-3"><p class="text-red-500">Error al cargar la bitácora: ${esc(error.message)}</p><button type="button" data-accion="reintentar" class="text-sm bg-slate-200 dark:bg-zinc-800 px-4 py-2 rounded-full font-medium">Reintentar</button></div>`;
@@ -642,6 +644,7 @@
             if (e.key === 'Escape' && modo && !(window.BomiPizarra && window.BomiPizarra.estaAbierta())) cerrarModal();
         });
         window.addEventListener('clientesActualizados', () => { clientesViejos = true; });
+        window.addEventListener('pedidosActualizados', () => { if (iniciado && busqueda.trim()) pintarLista(); });
         window.addEventListener('bomiSincronizado', (e) => {
             const tipos = (e.detail && e.detail.tipos) || [];
             if (iniciado && (!tipos.length || tipos.includes('bitacora'))) cargar().catch(() => {});
