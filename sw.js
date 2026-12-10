@@ -18,7 +18,7 @@ async function guardarApp() {
     if (!r.ok) return;
     await cache.put('/', r.clone());
     const html = await r.text();
-    const urls = new Set(['icons/material-symbols.woff', 'icons/icon-192.png']);
+    const urls = new Set(['icons/material-symbols.woff', 'icons/icon-192.png', 'conductos.html']);
     for (const m of html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"#]+)"/g)) urls.add(m[1]);
     await Promise.allSettled([...urls].map(async (ruta) => {
         const url = new URL(ruta, self.location.origin);

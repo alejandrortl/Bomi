@@ -59,7 +59,7 @@
     if(filtroFechaDiario) filtroFechaDiario.value = getTodayLocalString();
 
     function hideAllViews() {
-        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-almacenamiento')].forEach(v => {
+        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-almacenamiento'), document.getElementById('view-conductos')].forEach(v => {
             if (v) { v.classList.add('hidden'); v.classList.remove('flex'); }
         });
         [navMiDia, navHome, navPartes, navBitacora, navMateriales, navClientes, navEmpleados].forEach(nav => {
@@ -128,6 +128,9 @@
     // Almacenamiento de Cloudflare y Drive: solo SuperAdmin
     const itemAlmacen = document.getElementById('menu-item-almacenamiento');
     if (itemAlmacen) itemAlmacen.addEventListener('click', () => abrirVistaCuenta(document.getElementById('view-almacenamiento'), () => window.BomiCuenta && window.BomiCuenta.abrirAlmacenamiento()));
+    // Taller de conductos (para todos): guía para fabricar conductos, en js/modules/conductos.js
+    const itemConductos = document.getElementById('menu-item-conductos');
+    if (itemConductos) itemConductos.addEventListener('click', () => abrirVistaCuenta(document.getElementById('view-conductos'), () => window.BomiConductos && window.BomiConductos.abrir()));
     window.addEventListener('perfilActualizado', actualizarNombreHeader);
     window.addEventListener('empleadosActualizados', () => { actualizarNombreHeader(); loadOperariosList(); });
     window.addEventListener('empresaActualizada', (e) => { if (headerAppTitle && e.detail && e.detail.nombre) headerAppTitle.textContent = e.detail.nombre; });

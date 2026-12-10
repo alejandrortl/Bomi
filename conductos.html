@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- conductos.html: GENERADO con tools/adaptar-conductos.py a partir de la web «Taller de conductos» de Alex. No editar a mano. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){try{var t=localStorage.getItem('theme')||'auto';if(t==='oscuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();
+</script>
+<title>Taller de conductos</title>
+<meta name="claude:search" content="Guía interactiva y animada para fabricar conductos de lana de vidrio CLIMAVER por el método del tramo recto. Se eligen piezas como tramo recto, codo, quiebro, derivaciones, zapato, reducciones, curvas y pantalones por tapas y tabicas, refuerzos y soportes, se meten las medidas y una animación controlable paso a paso muestra cada corte, giro, unión y sellado. Parece un taller técnico con planos acotados.">
+<style>
+/* VOICE: taller técnico, claro y práctico, como el instructor de obra que te enseña a cortar.
+   IDEA: un plano de taller acotado que cobra vida: el panel, la regla y las herramientas se mueven.
+   PICTURE: el escenario animado (panel/conducto) ocupa la mitad de la pantalla, junto a las medidas.
+   COLOUR and TYPE: fondo blanco, tinta casi negra, amarillo lana de vidrio, aluminio, rojo y azul de las herramientas. Barlow Condensed + Barlow.
+   LAYOUT: barra de piezas arriba; medidas+resultados a la izquierda, escenario y pasos a la derecha; apilado en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--ink:light-dark(#17181b,#eceae4);--mut:light-dark(#5d6067,#a3a6ad);--line:light-dark(#dfe1e4,#2c2e33);--card:light-dark(#f5f5f3,#1c1d21);--wool:#f2c230;--woold:#c99a12;--foil:light-dark(#dfe3e7,#4a4f57);--foil2:light-dark(#b9c0c7,#6b727c);--red:#d42a2f;--blue:#1f63c6;--ok:#2d7d46;--inner:light-dark(#3b3e44,#2a2c31);--warn:#b5481b;--head:#1d1e22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
+svg text{font-family:system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:system-ui,-apple-system,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--head);color:#f3f1ea;display:flex;align-items:center;gap:8px;padding:10px max(3vw,12px)}
+.nav{min-width:44px;min-height:44px;border:1px solid #45464c;border-radius:10px;background:transparent;color:#e8e6df;cursor:pointer;font-size:18px}
+.nav:hover{border-color:var(--wool)}
+.pick{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;border:1px solid #45464c;border-radius:12px;background:#2a2b30;color:#fff;cursor:pointer;padding:6px 14px;text-align:left}
+.pick:hover,.pick[aria-expanded=true]{border-color:var(--wool)}
+.pick svg.ic{width:48px;height:32px;flex:none}
+.pick small{display:block;font-size:13px;color:#a9a79f}
+.pick b{display:block;font-family:system-ui;font-size:24px;line-height:1.05;font-weight:700}
+.pick .car{margin-left:auto;font-size:14px;color:var(--wool);white-space:nowrap}
+.menu{position:absolute;left:0;right:0;top:100%;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.25);max-height:calc(100vh - 80px);overflow:auto;padding:16px max(3vw,12px) 22px}
+.menu[hidden]{display:none}
+.msearch{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-size:16px;margin-bottom:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 22px}
+.mg h3{font-size:18px;margin:0 0 6px;color:var(--mut)}
+.mg ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mi{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;padding:6px 8px;text-align:left;font-size:16px}
+.mi:hover,.mi:focus-visible{background:var(--card);border-color:var(--line)}
+.mi[aria-current=true]{background:var(--wool);color:#17181b;font-weight:600}
+.mi svg{width:42px;height:28px;flex:none}
+.mempty{color:var(--mut)}
+@media(max-width:600px){.pick .ct{display:none}.pick .car{font-size:20px}.pick b{font-size:21px}}
+</style>
+<header class="bar" id="bar">
+  <button class="nav" id="fprev" type="button" aria-label="Figura anterior"><span class="material-symbols-outlined">chevron_left</span></button>
+  <button class="pick" id="pick" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="pickic"></span><span><small id="pickg"></small><b id="pickn"></b></span><span class="car"><span class="ct">Cambiar</span><span class="material-symbols-outlined">expand_more</span></span></button>
+  <button class="nav" id="fnext" type="button" aria-label="Figura siguiente"><span class="material-symbols-outlined">chevron_right</span></button>
+  <div class="menu" id="menu" hidden>
+    <input class="msearch" id="msearch" type="search" placeholder="Buscar figura: codo, reducción, tabica…" aria-label="Buscar figura">
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px;padding:22px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:26px;margin-bottom:4px}
+.panel .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:8px;margin-bottom:10px}
+.fld label{font-size:15px;line-height:1.25}
+.fld small{display:block;color:var(--mut);font-size:13px}
+.fld input,.fld select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 10px;font-size:16px;text-align:right}
+.fld select{text-align:left}
+.res{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.res h3{font-size:20px;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv b{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.big{font-family:system-ui;font-size:40px;line-height:1;color:var(--ink)}
+.big small{font-size:18px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.alert{background:color-mix(in srgb,var(--warn) 14%,transparent);border-left:4px solid var(--warn);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:10px}
+.okk{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left-color:var(--ok)}
+.mtrk{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:14px;cursor:pointer}.mtrk input{width:22px;height:22px;flex:none;accent-color:var(--wool)}.mtrk[hidden]{display:none}
+.altb{margin-top:8px;border:1px solid var(--ink);background:var(--bg);border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;font-weight:600;width:100%}
+.reset{margin-top:6px;border:0;background:none;color:var(--blue);cursor:pointer;padding:8px 0;min-height:44px;font-size:15px}
+</style>
+<main class="wrap">
+  <aside class="panel" id="side">
+    <h2 id="fname"></h2>
+    <p class="sub" id="fsub"></p>
+    <form id="inputs" autocomplete="off"></form>
+    <button class="reset" id="reset" type="button"><span class="material-symbols-outlined">restart_alt</span> Medidas de ejemplo</button>
+    <label class="mtrk" id="mtrbox" hidden><input type="checkbox" id="mtrchk"><span>Tengo también las herramientas MTR verdes (cuchilla recta e inclinada de 22,5°)</span></label>
+    <div class="res" id="res"></div>
+  </aside>
+
+<style>
+.stage{display:flex;flex-direction:column;gap:14px}
+.fig{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:8/5;min-height:260px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .tag{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 8px;border-radius:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.scrub{flex:1 1 180px;accent-color:var(--wool);min-height:44px}
+.ctrl select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px}
+.cnt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;white-space:nowrap}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.num{font-family:system-ui;font-weight:700;font-size:44px;line-height:.9;background:var(--wool);color:#17181b;border-radius:10px;padding:8px 12px;min-width:62px;text-align:center}
+.now h3{font-size:24px;margin-bottom:4px}
+.now p{margin:0;max-width:70ch}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tl{font-size:13px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap}
+.tl.r{background:var(--red);color:#fff;border-color:var(--red)}
+.tl.a{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tl.s{background:#ff8a00;color:#17181b;border-color:#ff8a00;font-weight:600}
+.tl.y{background:var(--wool);color:#17181b;border-color:var(--wool)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;display:flex;gap:10px;align-items:center;font-size:15px}
+.steps button:hover{background:var(--card)}
+.steps button i{font-style:normal;font-family:system-ui;font-weight:700;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);flex:none}
+.steps .done i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps .cur{background:var(--card);font-weight:600}
+.steps .cur i{background:var(--wool);color:#17181b;border-color:var(--wool)}
+.src{font-size:13px;color:var(--mut);margin:0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+.fig .zb{position:absolute;right:6px;bottom:6px;opacity:.9;z-index:3;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--ink);font-size:20px;cursor:pointer}
+.fig .zn{display:none}
+.fig.zoom .zb{display:none}
+body.zoomed>*:not(main):not(.wrap){visibility:hidden}body.zoomed .fig.zoom{visibility:visible}
+.fig.zoom{position:fixed;inset:0;z-index:1000;aspect-ratio:auto!important;border-radius:0;border:0;min-height:0;height:100dvh}
+.fig.zoom .zn,.fig:fullscreen .zn{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:3;gap:8px;padding:10px;justify-content:center;align-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.fig:fullscreen{aspect-ratio:auto;border-radius:0}
+.fig .zn button{min-height:48px;min-width:64px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px}
+.fig .zn span{font-size:14px;color:var(--mut);min-width:90px;text-align:center}
+.fig.zoom svg,.fig:fullscreen svg{bottom:68px;height:calc(100% - 68px)}
+@media(orientation:portrait){.fig.zoom{inset:auto;top:0;left:100vw;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg)}}
+@media(max-width:600px){.wrap{padding-left:8px;padding-right:8px}.fig{margin:0 -8px;border-radius:0;border-left:0;border-right:0}.fig .tag{display:none}.num{font-size:34px;min-width:50px}.now{padding:12px}}
+</style>
+  <section class="stage" aria-label="Animación">
+    <div class="fig" id="fig"><svg id="svg" viewBox="0 0 800 500" role="img" aria-label="Animación de fabricación"></svg><span class="tag" id="tag"></span><button class="zb" id="zbtn" type="button" aria-label="Ampliar animación a pantalla completa" title="Ampliar">⛶</button><div class="zn"><button type="button" id="zprev" aria-label="Paso anterior">◀</button><span id="zcnt"></span><button type="button" id="zplay" aria-label="Reproducir">▶</button><button type="button" id="znext" aria-label="Paso siguiente">▶▶</button><button type="button" id="zclose" aria-label="Cerrar">✕</button></div></div>
+    <div class="ctrl">
+      <button class="btn" id="bprev" type="button" aria-label="Paso anterior"><span class="material-symbols-outlined">skip_previous</span><span class="lbl">Anterior</span></button>
+      <button class="btn pri" id="bplay" type="button"><span class="material-symbols-outlined" id="iplay">play_arrow</span><span id="lplay">Reproducir</span></button>
+      <button class="btn" id="bnext" type="button" aria-label="Paso siguiente"><span class="lbl">Siguiente</span><span class="material-symbols-outlined">skip_next</span></button>
+      <button class="btn" id="brep" type="button" title="Repetir este paso" aria-label="Repetir este paso"><span class="material-symbols-outlined">replay</span></button>
+      <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posición de la animación">
+      <select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="now"><div class="num" id="snum">1</div><div><h3 id="stit"></h3><p id="sdesc"></p><div class="tools" id="stools"></div></div></div>
+    <ol class="steps" id="steps"></ol>
+    <p class="src">Medidas en cm salvo indicación. Basado en el Manual de Montaje CLIMAVER® 2026 (ISOVER). Tablas de refuerzos y soportes: recomendaciones del fabricante para una instalación tipo, no vinculantes.</p>
+  </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180,TN=Math.tan(22.5*D2R),S2=Math.SQRT1_2;
+const ease=u=>u<.5?2*u*u:1-(-2*u+2)**2/2;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const L2=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];
+const ph=(u,a,b)=>cl((u-a)/(b-a),0,1); // sub-phase
+let HP=false;const f1=v=>HP?(+v).toLocaleString('es-ES',{maximumFractionDigits:4,useGrouping:false}):(Math.round(v*10)/10).toLocaleString('es-ES');
+const rot=(p,a,c=[0,0])=>{const x=p[0]-c[0],y=p[1]-c[1];return[c[0]+x*Math.cos(a)-y*Math.sin(a),c[1]+x*Math.sin(a)+y*Math.cos(a)]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- dibujo ---------- */
+function fit(bb,box,top){const W=bb[2]-bb[0]||1,H=bb[3]-bb[1]||1,k=Math.min(box.w/W,box.h/H);const ox=box.x+(box.w-W*k)/2-bb[0]*k,oy=box.y+(top?0:(box.h-H*k)/2)+bb[3]*k;
+ return{k,X:x=>ox+x*k,Y:y=>oy-y*k,P:p=>(ox+p[0]*k).toFixed(1)+','+(oy-p[1]*k).toFixed(1)}}
+function fit2(bb,box){const W=bb[2]-bb[0]||1,H=bb[3]-bb[1]||1,kx=box.w/W,ky=box.h/H;const ox=box.x-bb[0]*kx,oy=box.y+bb[3]*ky;
+ return{k:Math.min(kx,ky),X:x=>ox+x*kx,Y:y=>oy-y*ky,P:p=>(ox+p[0]*kx).toFixed(1)+','+(oy-p[1]*ky).toFixed(1)}}
+function bbox(list,pad=0){let b=[1e9,1e9,-1e9,-1e9];list.forEach(p=>{b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])});return[b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad]}
+const pg=(f,pts,a='')=>`<polygon points="${pts.map(f.P).join(' ')}" ${a}/>`;
+const pl=(f,pts,a='')=>`<polyline points="${pts.map(f.P).join(' ')}" fill="none" ${a}/>`;
+const ln=(f,p,q,a='')=>`<line x1="${f.X(p[0]).toFixed(1)}" y1="${f.Y(p[1]).toFixed(1)}" x2="${f.X(q[0]).toFixed(1)}" y2="${f.Y(q[1]).toFixed(1)}" ${a}/>`;
+const dd=a=>{const m={};(a.match(/[\w-]+="[^"]*"/g)||[]).forEach(x=>{m[x.split('=')[0]]=x});return Object.values(m).join(' ')};
+const tx=(f,p,s,a='')=>`<text x="${f.X(p[0]).toFixed(1)}" y="${f.Y(p[1]).toFixed(1)}" ${dd(a)}>${s}</text>`;
+const T=(x,y,s,a='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${dd(a)}>${s}</text>`;
+const LAB='font-size="14" fill="var(--ink)" font-family="system-ui" text-anchor="middle"';
+const LABM='font-size="13" fill="var(--mut)" font-family="system-ui" text-anchor="middle"';
+function dim(f,p,q,label,off=18,col='var(--ink)'){ // cota con flechas, off en px pantalla
+ const P=[f.X(p[0]),f.Y(p[1])],Q=[f.X(q[0]),f.Y(q[1])];const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*off,ny=dx/l*off;
+ const a=[P[0]+nx,P[1]+ny],b=[Q[0]+nx,Q[1]+ny],ux=dx/l*7,uy=dy/l*7,vx=-uy*.5,vy=ux*.5;
+ const m=[(a[0]+b[0])/2+nx/Math.abs(off||1)*12,(a[1]+b[1])/2+ny/Math.abs(off||1)*12];
+ return `<g stroke="${col}" stroke-width="1.2"><line x1="${P[0]}" y1="${P[1]}" x2="${a[0]}" y2="${a[1]}" opacity=".45"/><line x1="${Q[0]}" y1="${Q[1]}" x2="${b[0]}" y2="${b[1]}" opacity=".45"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/></g><path d="M${a[0]},${a[1]} l${ux+vx},${uy+vy} l${-2*vx},${-2*vy}z M${b[0]},${b[1]} l${-ux+vx},${-uy+vy} l${-2*vx},${-2*vy}z" fill="${col}"/>`+
+ (()=>{let ang=Math.atan2(dy,dx)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;const rot=Math.abs(ang)>8;return `<text x="${m[0].toFixed(1)}" y="${(rot?m[1]:m[1]+5).toFixed(1)}" font-size="14" font-weight="600" fill="${col}" text-anchor="middle"${rot?` dominant-baseline="middle" transform="rotate(${ang.toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)})"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4">${label}</text>`})()}
+function sent(x0,y0,x1,y1,lab='sentido',off=18){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux;
+ const a=[x0+nx*off,y0+ny*off],b=[x1+nx*off,y1+ny*off];const c='#ff8a00';
+ const m=[(a[0]+b[0])/2+nx*14,(a[1]+b[1])/2+ny*14];const ang=Math.atan2(uy,ux)*180/Math.PI;const up=ang>90||ang<-90?ang+180:ang;
+ return `<g><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${(b[0]-ux*10).toFixed(1)}" y2="${(b[1]-uy*10).toFixed(1)}" stroke="${c}" stroke-width="3.5" stroke-dasharray="9 6"/><path d="M${b[0].toFixed(1)},${b[1].toFixed(1)} L${(b[0]-ux*16+nx*8).toFixed(1)},${(b[1]-uy*16+ny*8).toFixed(1)} L${(b[0]-ux*16-nx*8).toFixed(1)},${(b[1]-uy*16-ny*8).toFixed(1)}z" fill="${c}"/>`+
+ (lab?`<text x="${m[0].toFixed(1)}" y="${m[1].toFixed(1)}" font-size="13" font-weight="700" fill="${c}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${up.toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)})" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${lab}</text>`:'')+'</g>'}
+const sentW=(f,p,q,lab,off)=>sent(f.X(p[0]),f.Y(p[1]),f.X(q[0]),f.Y(q[1]),lab,off);
+function tool(x,y,kind,ang=0){ // icono herramienta en px
+ const c={r:'var(--red)',a:'var(--blue)',k:'#8a8f96',i:'#7a3fb0',s:'#8a8f96',g:'#3c4048',c:'var(--woold)'}[kind]||'#555';
+ const lab={r:'I',a:'F',k:'',i:'22,5°',s:'',g:'',c:''}[kind];
+ if(kind=='k')return `<g transform="translate(${x},${y}) rotate(${ang})"><path d="M-3,-34 L3,-34 L4,-8 L0,0 L-4,-8z" fill="#c5cad0" stroke="#555"/><rect x="-5" y="-56" width="10" height="22" rx="3" fill="#2a2c31"/></g>`;
+ if(kind=='s')return `<g transform="translate(${x},${y}) rotate(${ang})"><path d="M-14,0 L14,0 L8,-22 L-8,-22z" fill="#e8e3c8" stroke="#777"/><rect x="-4" y="-40" width="8" height="18" rx="3" fill="#777"/></g>`;
+ if(kind=='g')return `<g transform="translate(${x},${y}) rotate(${ang})"><rect x="-22" y="-26" width="44" height="20" rx="6" fill="#3c4048"/><rect x="-18" y="-8" width="36" height="8" rx="2" fill="#9aa0a7"/></g>`;
+ if(kind=='c')return `<g transform="translate(${x},${y}) rotate(${ang})"><path d="M0,0 L-6,-14 L6,-14z" fill="var(--woold)"/><rect x="-10" y="-46" width="20" height="32" rx="5" fill="var(--wool)" stroke="var(--woold)"/></g>`;
+ return `<g transform="translate(${x},${y}) rotate(${ang})"><rect x="-17" y="-40" width="34" height="30" rx="7" fill="${c}"/><path d="M-4,-10 L4,-10 L0,2z" fill="#c5cad0" stroke="#444" stroke-width=".8"/><text x="0" y="-20" font-size="${lab.length>1?10:15}" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui">${lab}</text></g>`}
+const DEFS=`<defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--foil)"/><stop offset=".55" stop-color="var(--foil)"/><stop offset="1" stop-color="var(--foil2)"/></linearGradient>
+<pattern id="wool" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--wool)"/><path d="M0,8 L8,0" stroke="var(--woold)" stroke-width="1"/></pattern>
+<pattern id="guide" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0,14 L14,0" stroke="var(--foil2)" stroke-width=".6" opacity=".7"/></pattern></defs>`;
+const FOIL='fill="url(#foil)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"';
+const TAPE='stroke="#c3c9cf" stroke-opacity=".85" stroke-linecap="round"';
+const COLA='stroke="var(--wool)" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"';
+function partial(p,q,u){return [p,L2(p,q,u)]}
+
+/* ---------- 1. TRAMOS RECTOS (panel) ---------- */
+function mk(faces,tools,lab,sol0,k=5){const KF=6;let x=0,c=[];if(sol0){c.push({x:KF,t:'a',l:'solapa'});x=KF}
+ faces.forEach((f,i)=>{x+=f;const t=tools[i];if(t=='r'){c.push({x:x+k/2,t,l:lab[i]});x+=k}else if(t=='a'){c.push({x,t,l:lab[i]});x+=KF}else if(t=='k'){c.push({x,t,l:lab[i]})}});return{faces,cuts:c,w:x,sol0:!!sol0,solE:tools[tools.length-1]=='a'}}
+function panelBuild(kind,p){
+ const a=+p.a,b=+p.b,k=5;const SA=!!(p.__S&&p.__S.a),SB=!!(p.__S&&p.__S.b),SYM=SA||SB;
+ const LA=SA?'A':`A = ${f1(a)}`,LB=SB?'B':`B = ${f1(b)}`;const pl=String(p.placa||'3000x1190').split('x').map(v=>+v/10),PL=pl[0],L=pl[1],esp=L>=121?40:25,inc=esp==40?4:2;
+ const m2=v=>(v/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});const plName=`${m2(PL)} × ${m2(L)} m · ${esp} mm`;
+ let pcs,fin,devTxt,dev;
+ if(kind=='1'){pcs=[mk([a,b,a,b],['r','r','r','a'],['A','B','A','B'])];fin=[[[0,0],0]];dev=2*(a+b)+20;devTxt='2·(A+B) + 20'}
+ if(kind=='LL'){pcs=[mk([a,b],['r','a'],['A','B']),mk([a,b],['r','a'],['A','B'])];fin=[[[0,0],0],[[a,b],180]];dev=2*(a+b)+22;devTxt='2·(A+B) + 22 (dos piezas)'}
+ if(kind=='UT'){pcs=[mk([a,b,a],['r','r','a'],['A','B','A']),mk([b],['a'],['B'])];fin=[[[0,0],0],[[0,b],-90]];dev=2*(a+b)+22;devTxt='2·(A+B) + 22 (dos piezas)'}
+ if(kind=='4A'){pcs=[mk([a],['a'],['A']),mk([b],['a'],['B']),mk([a],['a'],['A']),mk([b],['a'],['B'])];fin=[[[0,0],0],[[a,0],90],[[a,b],180],[[0,b],270]];dev=2*(a+b)+20;devTxt='A+B+A+B + 4 solapas'}
+ if(kind=='4B'){pcs=[mk([a+inc],['k'],['A+'+inc]),mk([b],['a'],['B'],true),mk([a+inc],['k'],['A+'+inc]),mk([b],['a'],['B'],true)];fin=[[[-inc/2,0],0],[[a,-0],90],[[a+inc/2,b],180],[[0,b],270]];dev=2*(a+inc)+2*(b+10);devTxt=`2·(A+${inc}) + 2·(B+10)`}
+ if(esp==40&&kind!='4B')devTxt+=' (tabla para 25 mm)';
+ const LIS=p.guia=='liston';
+ const PCS=(a,b)=>kind=='1'?[mk([a,b,a,b],['r','r','r','a'],[])]:kind=='LL'?[mk([a,b],['r','a'],[]),mk([a,b],['r','a'],[])]:kind=='UT'?[mk([a,b,a],['r','r','a'],[]),mk([b],['a'],[])]:kind=='4A'?[mk([a],['a'],[]),mk([b],['a'],[]),mk([a],['a'],[]),mk([b],['a'],[])]:[mk([a+inc],['k'],[]),mk([b],['a'],[],true),mk([a+inc],['k'],[]),mk([b],['a'],[],true)];
+ const lisRel=(c)=>c.t=='r'?c.x-6.5:c.t=='a'?(c.l=='solapa'?c.x+5:c.x-5):c.x;
+ const flat=ps=>ps.flatMap(pc=>pc.cuts.map(c=>lisRel(c)));
+ const L0=flat(PCS(a,b)),LAa=flat(PCS(a+1,b)),LBb=flat(PCS(a,b+1));
+ const lisFx=i=>{const cA=Math.round(LAa[i]-L0[i]),cB=Math.round(LBb[i]-L0[i]),k0=L0[i]-cA*a-cB*b;let t='';const term=(c,n)=>c?(c==1?n:c+n):'';
+  const pA=term(cA,'A'),pB=term(cB,'B');t=[pA,pB].filter(Boolean).join(' + ');if(Math.abs(k0)>.01)t+=(t?(k0>0?' + ':' − '):(k0<0?'−':''))+f1(Math.abs(k0));
+  const num=L0[i];return (SA&&cA)||(SB&&cB)?t:f1(num)};
+ // posiciones en el panel
+ let x0=0;pcs.forEach(pc=>{pc.off=x0;x0+=pc.w+(pcs.length>1?2:0)});const used=x0;
+ const cuts=[];pcs.forEach((pc,i)=>pc.cuts.forEach(c=>cuts.push({...c,x:c.x+pc.off,pi:i,prev:0})));
+ cuts.forEach((c,i)=>{const pc=pcs[c.pi];const before=cuts.filter((d,j)=>j<i&&d.pi==c.pi);c.prev=before.length?before[before.length-1].x:pc.off});
+ let __ci=0;cuts.forEach(c=>{c.lis=c.pi!=null?L0[__ci++]:0});
+ const LV=l=>l=='A'?LA:l=='B'?LB:/^A\+/.test(l)?(SA?l.replace('+',' + '):`${l.replace('+',' + ')} = ${f1(a+inc)}`):l;
+ const lisStep=(c,i)=>{const pos=lisFx(i),pz=pcs.length>1?` de la pieza ${c.pi+1}`:'';const st0=c.t=='a'&&c.l=='solapa';
+  const tt=(c.t=='r'?'Corte Intermedia':c.t=='a'?'Corte Final':'Corte a cuchillo')+` · lado ${c.l}`+(pcs.length>1?` (pieza ${c.pi+1})`:'');
+  const d=`Mide ${pos} cm desde el borde izquierdo${pz} y traza una línea de macho a hembra. `+(c.t=='r'?`Pon el listón a la izquierda de la línea, con el canto encima, y la Intermedia a su derecha (mango hacia ti), empujando hacia delante de macho a hembra. Así el centro del pliegue cae 6,5 cm a la derecha del listón: cada cara mide por fuera su medida interior + 5 cm (dos grosores de placa).`:c.t=='a'?(st0?`Esta solapa va hacia la izquierda: gira la placa 180°, pon el listón con el canto en la línea y la Final a su derecha, empujando hacia delante. El escalón queda 5 cm más allá del listón.`:`Listón a la izquierda de la línea y la Final a su derecha (mango hacia ti), empujando hacia delante de macho a hembra. El escalón queda 5 cm a la derecha del listón y la solapa (2 + 4 cm) hacia la derecha.`):`Corta recto con el cuchillo sobre la línea, guiado por el listón.`);
+  return{t:tt,d,tools:['listón',c.t=='r'?'Intermedia (roja)':c.t=='a'?'Final (azul)':'cuchillo',st0?'sentido: gira la placa, hacia delante':'sentido: hacia delante, macho → hembra'],kind:'cut',ci:i}};
+ const TL={r:'herramienta Intermedia (media madera)',a:'herramienta Final (solapa)',k:'cuchillo, corte recto'};
+ const steps=cuts.map((c,i)=>LIS?lisStep(c,i):({t:(c.t=='r'?'Corte Intermedia':c.t=='a'?'Corte Final':'Corte a cuchillo')+` · lado ${c.l}`+(pcs.length>1?` (pieza ${c.pi+1})`:''),
+  d:(i==0?`Coloca la Regla Escuadra desde el borde izquierdo con la medida interior ${LV(c.l)}. `:`Coloca la regla en el corte que queda más a la derecha con la medida interior ${LV(c.l)}. `)+
+   (c.t=='r'?`Pulsa la regla con una mano y pasa la Intermedia pegada a su derecha (mango hacia ti, etiqueta legible), empujando hacia delante desde el canto macho hasta el hembra, sin parar. La regla ya incluye el pliegue a 90°, no hay que calcular nada.`:c.t=='a'?`Pasa la Final pegada a la derecha de la regla (mango hacia ti), empujando hacia delante desde el canto macho hasta el hembra: deja la solapa de cierre a la derecha${c.l=='solapa'?' en este lado de la pieza':''}.`:`Corta recto con cuchillo añadiendo +${inc} cm a la medida interior (las solapas de las otras piezas restan ${inc/2} cm por lado).`),
+  tools:['Regla Escuadra',c.t=='r'?'Intermedia (roja)':c.t=='a'?'Final (azul)':'cuchillo','sentido: macho → hembra'],kind:'cut',ci:i}));
+ steps.push({t:'Separar y sacar las tiras',d:'Corta con el cuchillo al final de la hendidura de la herramienta Final (azul) para separar la pieza del resto del panel. Abre el panel en «V» en cada corte para extraer las tiras de lana mineral.',tools:['cuchillo'],kind:'sep'});
+ steps.push({t:'Limpiar la solapa',d:'Limpia la lana de la solapa con el lado romo del cuchillo para que cierre bien.',tools:['cuchillo (lado romo)'],kind:'clean'});
+ steps.push({t:'Plegar a 90°',d:pcs.length>1?'Pliega cada pieza y preséntalas juntas: las líneas guía perpendiculares del aluminio exterior ayudan a escuadrar el conducto.':'Pliega los laterales a 90°. Ojo: en la placa cada cara ocupa su medida + 5 cm (por fuera), porque al plegar entran los dos grosores de 2,5 cm; dentro queda justo la medida interior. Las líneas guía perpendiculares del complejo exterior ayudan a escuadrar.',tools:[],kind:'fold'});
+ steps.unshift({t:'Colocar la placa',d:`Placa de ${plName}. Ponla sobre la mesa con la cara interior hacia arriba y el aluminio exterior abajo. Sitúa el canto macho hacia ti y el canto hembra al fondo: todos los cortes se hacen desde el canto macho avanzando hacia el hembra. La Regla Escuadra se apoya siempre desde el borde izquierdo. El tramo saldrá con ${f1(L)} cm de largo (el ancho de la placa), con el macho en un extremo y la hembra en el otro.`,tools:['placa '+esp+' mm','Regla Escuadra'],kind:'place'});
+ const nseam=pcs.length==1?1:pcs.length;
+ steps.push({t:'Grapar',d:`Tensa la solapa y grapa a lo largo con una grapa cada 3–5 cm.`,tools:['grapadora'],kind:'staple'});
+ steps.push({t:'Sellar con cinta',d:'Encinta con cinta de aluminio: la mitad sobre la solapa y la otra mitad sobre el conducto. Presiona con la espátula frotando arriba y abajo varias veces.',tools:['cinta aluminio','espátula'],kind:'tape'});
+ const nst=Math.ceil(L/4)+1;
+ const fits=used<=PL;const nper=Math.floor((PL+2)/(used+(pcs.length>1?0:0)));
+ const symNote=SYM?`<div class="alert">Mete ${SA&&SB?'A y B':SA?'A':'B'} (medida interior, en cm) para calcular el desarrollo y ver si cabe en la placa. Mientras tanto el dibujo usa las letras.</div>`:'';
+ const lisTab=LIS?`<h3 style="margin-top:14px">Líneas para el listón</h3>${cuts.map((c,i)=>`<div class="kv"><span>${pcs.length>1?`Pieza ${c.pi+1} · `:''}${c.t=='r'?'Intermedia':c.t=='a'?'Final':'Cuchillo'} (${c.l})</span><b>${lisFx(i)} cm</b></div>`).join('')}<p class="note">Medidas desde el borde izquierdo de cada pieza, con el listón a la izquierda de la línea y la herramienta a su derecha. Salen de la geometría (cada cara por fuera = interior + 5 cm con placa de 25 mm), no de una prueba: comprueba la primera pieza.${esp==40?' Calculado para 25 mm: con 40 mm no vale.':''}${kind=='4A'||kind=='4B'?' En 4 piezas las uniones dependen de cómo montes: tómalo como orientativo.':''}</p>`:'';
+ const res=lisTab+(SYM?`<h3>Resultado</h3><div class="big" style="font-size:30px">${devTxt.replace(/A/g,SA?'A':f1(a)).replace(/B/g,SB?'B':f1(b))} <small>cm de desarrollo</small></div>
+ <div class="kv"><span>Sección interior</span><b>${SA?'A':f1(a)} × ${SB?'B':f1(b)}</b></div><div class="kv"><span>Piezas</span><b>${pcs.length}</b></div><div class="kv"><span>Placa</span><b>${plName}</b></div>${symNote}`:`<h3>Resultado</h3><div class="big">${f1(dev)} <small>cm de desarrollo</small></div>
+ <div class="kv"><span>Fórmula (Anexo VIII)</span><b>${devTxt}</b></div>
+ <div class="kv"><span>Sección interior (A × B)</span><b>${f1(a)} × ${f1(b)}</b></div>
+ <div class="kv"><span>Piezas</span><b>${pcs.length}</b></div>
+ <div class="kv"><span>Juntas a grapar</span><b>${nseam}</b></div>
+ <div class="kv"><span>Grapas aprox. por junta</span><b>${Math.ceil(L/5)+1}–${Math.ceil(L/3)+1}</b></div>
+ <div class="kv"><span>Cinta por junta</span><b>${f1(L)} cm</b></div>
+ <div class="kv"><span>Placa</span><b>${plName}</b></div>
+ <div class="kv"><span>Largo del tramo (ancho placa)</span><b>${f1(L)} cm</b></div>
+ <div class="kv"><span>Usado de la placa</span><b>${f1(used)} de ${f1(PL)} cm</b></div>
+ ${fits?`<div class="kv"><span>Sobrante</span><b>${f1(PL-used)} cm</b></div><div class="kv"><span>Tramos iguales por placa</span><b>${nper}</b></div><div class="alert okk">Cabe en la placa. Con el sobrante puedes sacar piezas más pequeñas o tapas.</div>`:`<div class="alert">No cabe en una placa de ${f1(PL)} cm (${f1(used)} cm). ${kind=='1'?'Hazlo en dos piezas (L+L o U+Tapa).':'Divide en más piezas o usa dos placas.'}</div>`}
+ ${kind=='4B'?`<p class="note">Placa de ${esp} mm: piezas rectas +${inc} cm.</p>`:''}<p class="note">Medidas de placa según fichas técnicas ISOVER: 25 mm → 3,00 × 1,19 m (también 2,40 × 1,19); APTA 40 mm → 3,00 × 1,21 m. La tabla del Anexo VIII es para 25 mm.</p>`);
+ // geometría plano
+ const PW=Math.max(PL,used+10);
+ const planBB=[-16,-30,PW+8,L+26];
+ function sectionChain(pc,ang0,start,t,flat){ // devuelve tramos de cara
+  const segs=[];let p=start.slice(),h=ang0*D2R;
+  const gaps=pc.faces.map((f,i)=>i<pc.faces.length-1?k*(1-t):0);
+  if(pc.sol0){const q=[p[0]-5*Math.cos(h-(t*Math.PI/2)),p[1]-5*Math.sin(h-(t*Math.PI/2))];segs.push({sol:1,p:q,q:p.slice()})}
+  pc.faces.forEach((f,i)=>{const q=[p[0]+f*Math.cos(h),p[1]+f*Math.sin(h)];segs.push({p,q});p=q;if(i<pc.faces.length-1){const g=gaps[i];const q2=[p[0]+g*Math.cos(h),p[1]+g*Math.sin(h)];segs.push({hinge:1,p,q:q2});p=q2;h+=t*Math.PI/2}});
+  if(pc.solE){const hh=h+t*Math.PI/2;segs.push({sol:1,p,q:[p[0]+5*Math.cos(hh),p[1]+5*Math.sin(hh)]})}
+  return segs}
+ function secState(t){ // t: 0 plano, 1 conducto
+  const out=[];pcs.forEach((pc,i)=>{const fs=[pc.off+(pc.sol0?5:0),-(b*.5+12)];const st=L2(fs,fin[i][0],t);const an=lerp(0,fin[i][1],t);out.push(sectionChain(pc,an,st,t))});return out}
+ const secPts=[];[0,.5,1].forEach(t=>secState(t).forEach(s=>s.forEach(g=>{secPts.push(g.p,g.q)})));
+ const secBB=bbox(secPts,14);
+ const draw=(s,u)=>{
+  const st=steps[s],kd=st.kind;let o=DEFS;
+  const ncut=steps.findIndex(x=>x.kind=='sep');const place=kd=='place';
+  const top={x:24,y:30,w:752,h:230},bot={x:24,y:272,w:752,h:213};
+  const showElev=(kd=='staple'||kd=='tape');
+  if(!showElev){
+   const f=(LIS&&kd=='cut')?fit2([-10,-30,Math.min(PW,used+25),L+26],{x:top.x,y:top.y,w:top.w,h:top.h}):fit(planBB,top);
+   const sepT=kd=='sep'?ease(ph(u,0,.5)):(s>ncut?1:0);
+   // resto de panel
+   const INNER='fill="var(--inner)" stroke="var(--ink)" stroke-width="1.2"';
+   const pin=place?ease(ph(u,0,.35)):1;
+   if(place){o+=pg(f,[[0,-L*.06*(1-pin)],[PL,-L*.06*(1-pin)],[PL,L-L*.06*(1-pin)],[0,L-L*.06*(1-pin)]],INNER+` opacity="${pin}"`);for(let x=10;x<PL;x+=10)o+=ln(f,[x,0],[x,L],'stroke="#fff" stroke-opacity=".07"')}
+   else{o+=pg(f,[[used+sepT*40,0],[PW+sepT*40,0],[PW+sepT*40,L],[used+sepT*40,L]],INNER+` opacity="${1-sepT*.8}"`);
+   pcs.forEach((pc,i)=>{o+=pg(f,[[pc.off,0],[pc.off+pc.w,0],[pc.off+pc.w,L],[pc.off,L]],INNER)})}
+   // cantos macho (abajo) y hembra (arriba)
+   const ev=place?ease(ph(u,.3,.6)):1;const EW=Math.min(PW,PL)*ev;
+   o+=ln(f,[0,0],[EW,0],'stroke="var(--wool)" stroke-width="5"')+ln(f,[0,L],[EW,L],'stroke="var(--blue)" stroke-width="5"');
+   if(ev>.5){o+=tx(f,[8,-12],'CANTO MACHO · empiezan aquí los cortes',`font-size="13" font-weight="700" fill="var(--woold)"`)+tx(f,[8,L+5],'CANTO HEMBRA',`font-size="13" font-weight="700" fill="var(--blue)"`)}
+   if(place){const av=ease(ph(u,.55,1));
+    o+=`<defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--wool)"/></marker><marker id="ar4" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#9fc3ff"/></marker></defs>`;
+    o+=ln(f,[22,L*.12],[22,L*.12+L*.72*av],'stroke="var(--wool)" stroke-width="3" marker-end="url(#ar3)"')+tx(f,[28,L*.5],'corte: macho → hembra',`font-size="13" font-weight="600" fill="var(--wool)" opacity="${av}"`);
+    o+=ln(f,[PL*.72,L*.85],[PL*.72,L*.85-L*.7*av],'stroke="#9fc3ff" stroke-width="3" marker-end="url(#ar4)"')+tx(f,[PL*.72+6,L*.5],'aire: hembra → macho',`font-size="13" font-weight="600" fill="#9fc3ff" opacity="${av}"`);
+    o+=ln(f,[0,-4],[0,L+4],`stroke="var(--red)" stroke-width="5" opacity="${av}"`)+tx(f,[4,L*.9],'← borde izquierdo: la regla apoya aquí',`font-size="13" font-weight="700" fill="#ff8a8d" opacity="${av}"`)}
+   else o+=dim(f,[PW,0],[PW,L],`${f1(L)}`,-14);
+   // cortes
+   cuts.forEach((c,i)=>{if(place)return;let v=0;if(kd=='cut'){if(i<st.ci)v=1;else if(i==st.ci)v=ease(ph(u,.35,1))}else v=1;if(!v)return;
+    const col=c.t=='r'?'var(--red)':c.t=='a'?'var(--blue)':'var(--ink)';
+    if(c.t=='r')o+=pg(f,[[c.x-k/2,0],[c.x+k/2,0],[c.x+k/2,L*v],[c.x-k/2,L*v]],'fill="url(#wool)" opacity=".95"');
+    o+=ln(f,[c.x,0],[c.x,L*v],`stroke="${col}" stroke-width="2.4"`);
+    if(v==1&&s>ncut-1)o+=tx(f,[(c.prev+c.x)/2,L*.5],c.l=='A'&&!SA?`A ${f1(a)}`:c.l=='B'&&!SB?`B ${f1(b)}`:c.l,`${LAB} fill="#fff" font-weight="700"`)});
+   if(kd=='cut'){const c=cuts[st.ci];const r=ease(ph(u,0,.35));const x1=c.prev,x2=lerp(c.prev,c.x,r);
+    if(LIS){const po=pcs[c.pi].off,lx=po+c.lis,r0=ease(ph(u,0,.35));const st0=c.t=='a'&&c.l=='solapa';
+     o+=ln(f,[lx,0],[lx,L*r0],'stroke="#fff" stroke-width="2" stroke-dasharray="6 4"');
+     if(r0>.5){const lb=st0?[lx,lx+3]:[lx-3,lx];o+=pg(f,[[lb[0],-4],[lb[1],-4],[lb[1],L+4],[lb[0],L+4]],'fill="#c9a36a" stroke="#fff" opacity=".9"')+tx(f,[(lb[0]+lb[1])/2,L+8],'listón',`font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle"`)}
+     o+=dim(f,[po,L*.62],[lx,L*.62],`línea: ${lisFx(st.ci)}`,0,'#ffd76a');if(c.t!='k')o+=dim(f,[lx,L*.38],[c.x,L*.38],c.t=='r'?'6,5':'5',0,'#ff8a00')}
+    else{o+=pg(f,[[x1,L*.15],[x2,L*.15],[x2,L*.85],[x1,L*.85]],'fill="#c9ced4" opacity=".35" stroke="#fff" stroke-dasharray="4 3"');
+    o+=dim(f,[x1,L*.5],[x2,L*.5],`regla: ${LV(c.l)}`,0)}
+    const v=ease(ph(u,.35,1));o+=sentW(f,[c.x,0],[c.x,L],'macho → hembra',22);if(u>.3&&u<1)o+=tool(f.X(c.x),f.Y(L*v),c.t)}
+   if(kd=='clean'){pcs.forEach(pc=>{if(pc.solE){const xs=pc.off+pc.w-2.5;o+=ln(f,[xs,0],[xs,L],'stroke="var(--blue)" stroke-width="8" opacity=".35"');o+=sentW(f,[xs,0],[xs,L],'',16)+tool(f.X(xs),f.Y(L*ease(u)),'k')}if(pc.sol0){const xs=pc.off+2.5;o+=ln(f,[xs,0],[xs,L],'stroke="var(--blue)" stroke-width="8" opacity=".35"')}})}
+   if(!fits)o+=ln(f,[PL,-4],[PL,L+4],'stroke="var(--warn)" stroke-width="3" stroke-dasharray="6 4"')+tx(f,[PL,-22],`fin de la placa (${f1(PL)})`,`${LAB} fill="var(--warn)"`);
+  } else {
+   // alzado del conducto cerrado
+   const H=b,eb=[-L*.16,-H*.4-14,L*1.16,H+18];const f=fit(eb,top);
+   o+=pg(f,[[0,0],[L,0],[L,H],[0,H]],FOIL);
+   for(let x=0;x<=L;x+=15)o+=ln(f,[x,0],[x,H],'stroke="var(--foil2)" stroke-width=".7"');
+   o+=tx(f,[L/2,-H*.4],`Conducto cerrado (alzado) · ${f1(L)} cm`,LABM);
+   o+=ln(f,[0,0],[0,H],'stroke="var(--wool)" stroke-width="6"')+ln(f,[L,0],[L,H],'stroke="var(--blue)" stroke-width="6"');
+   o+=T(f.X(0)-8,f.Y(H/2)+5,'macho',`${LAB} font-weight="700" fill="var(--woold)" text-anchor="end"`)+T(f.X(L)+8,f.Y(H/2)+5,'hembra',`${LAB} font-weight="700" fill="var(--blue)" text-anchor="start"`);
+   const seams=nseam==1?[H]:[H,0];
+   seams.forEach(y=>{o+=ln(f,[0,y],[L,y],'stroke="var(--ink)" stroke-width="1.6"');
+    const v=kd=='staple'?ease(u):1;const n=Math.ceil(L/4);for(let i=0;i<=n*v;i++){const x=i*L/n;o+=`<rect x="${(f.X(x)-1.5).toFixed(1)}" y="${(f.Y(y)-6).toFixed(1)}" width="3" height="12" fill="#3c4048"/>`}
+    if(kd=='staple'&&u<1)o+=tool(f.X(L*v),f.Y(y)-4,'g');
+    if(kd=='tape'){const w=ease(u);o+=ln(f,[0,y],[L*w,y],`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`);if(u<1)o+=tool(f.X(L*w),f.Y(y)+10,'s')}});
+  }
+  if(place){const th=esp/10,W=L;const fe=fit([-W*.08,-th*6,W*1.08,th*7],{...bot,y:bot.y+18,h:bot.h-18},1);const v=ease(ph(u,.3,.8));
+   const body=[[2.5,0],[W-2.5,0],[W-2.5,th*.5],[W,th*.5],[W,th],[2.5,th]];
+   const mach=[[0,th*.25],[2.5,th*.25],[2.5,th],[0,th]];
+   o+=`<g opacity="${v}">`+pg(fe,[[2.5,0],[W,0],[W,th*.5],[W-2.5,th*.5],[W-2.5,th],[2.5,th]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fe,mach,'fill="url(#wool)" stroke="var(--ink)"');
+   o+=ln(fe,[0,th*.25],[0,th*.25],'')+ln(fe,[2.5,0],[W,0],'stroke="#c3c9cf" stroke-width="4"')+ln(fe,[0,th],[W-2.5,th],'stroke="var(--inner)" stroke-width="3"');
+   o+=tx(fe,[2,th*2.6],'MACHO (escalón)',`${LAB} font-weight="700" fill="var(--woold)" text-anchor="start"`)+tx(fe,[W-1,th*2.6],'HEMBRA (rebaje)',`${LAB} font-weight="700" fill="var(--blue)" text-anchor="end"`);
+   o+=tx(fe,[W/2,th*2.2],'cara interior (arriba)',LABM)+tx(fe,[W/2,-th*2.4],'aluminio exterior (abajo, contra la mesa)',LABM)+'</g>';
+   o+=T(30,bot.y+8,`Perfil de la placa (corte de macho a hembra) · ${esp} mm, grosor exagerado`,'font-size="13" fill="var(--mut)"');
+   return o}
+  // sección
+  const ft=kd=='fold'?ease(u):(steps.indexOf(st)>steps.findIndex(x=>x.kind=='fold')?1:0);
+  const cur=[];secState(ft).forEach(sg=>sg.forEach(g=>cur.push(g.p,g.q)));const cb=bbox(cur,12);const fs=fit([cb[0],Math.min(cb[1],cb[3]-Math.max(a,b)*1.2),cb[2],cb[3]],{...bot,y:bot.y+18,h:bot.h-18},1);const th=Math.max(2.5*fs.k,4);
+  secState(ft).forEach((segs,pi)=>{segs.forEach(g=>{
+   // la línea de la cadena es la CARA INTERIOR; la placa (2,5 cm) crece hacia fuera (derecha del sentido de avance)
+   const T=2.5,dx=g.q[0]-g.p[0],dy=g.q[1]-g.p[1],ll=Math.hypot(dx,dy)||1,d=[dx/ll,dy/ll],n=[d[1],-d[0]];
+   const sh=(pt,m,e)=>[pt[0]+n[0]*m+d[0]*e,pt[1]+n[1]*m+d[1]*e];
+   if(g.hinge){o+=ln(fs,sh(g.p,T,0),sh(g.q,T,0),'stroke="#c3c9cf" stroke-width="3"');return}
+   if(g.sol){o+=ln(fs,sh(g.p,T,-T*ft),sh(g.q,T,0),`stroke="var(--blue)" stroke-width="${Math.max(3,th*.35).toFixed(1)}" stroke-linecap="round"`);return}
+   const e=T*ft;const P=[sh(g.p,0,-e),sh(g.q,0,e),sh(g.q,T,e),sh(g.p,T,-e)];
+   o+=pg(fs,P,'fill="url(#wool)" stroke="var(--ink)" stroke-width="1"')+ln(fs,P[3],P[2],'stroke="#c3c9cf" stroke-width="3"')})});
+  // tiras extraídas
+  if(kd=='sep'){const v=ease(ph(u,.4,1));const y0=-(b*.5+12);cuts.filter(c=>c.t=='r').forEach(c=>{const x=c.x;o+=pg(fs,[[x-k/2,y0+v*14],[x+k/2,y0+v*14],[x,y0-3+v*14]],`fill="var(--wool)" stroke="var(--woold)" opacity="${1-v}"`)})}
+  if(ft==1){o+=dim(fs,[0,b*.3],[a,b*.3],`${LA} interior`,0)+dim(fs,[a*.9,0],[a*.9,b],`${LB} interior`,0);o+=dim(fs,[-2.5,-2.5],[a+2.5,-2.5],SA?'A + 5 exterior':`${f1(a+5)} exterior`,22,'var(--mut)')+dim(fs,[a+2.5,-2.5],[a+2.5,b+2.5],SB?'B + 5 exterior':`${f1(b+5)} exterior`,40,'var(--mut)')}
+  o+=T(30,bot.y+8,ft<1?'Sección del panel':'Sección del conducto','font-size="13" fill="var(--mut)" font-family="system-ui"');
+  return o};
+ return{steps,draw,res}}
+
+/* ---------- 2. FIGURAS MTR (codo, quiebro...) ---------- */
+function chain(L,w,cuts,flips){
+ const t=w/2*TN,xs=[{b:[0,0],t:[0,w]}];cuts.forEach(c=>xs.push({b:[c.x-c.s*t,0],t:[c.x+c.s*t,w]}));xs.push({b:[L,0],t:[L,w]});
+ const ap=(A,p)=>{const r=rot(p,A.a);return[r[0]+A.tx,r[1]+A.ty]};const P=[];let prev=null;
+ for(let i=0;i<xs.length-1;i++){const Lb=xs[i].b,Lt=xs[i].t,Rb=xs[i+1].b,Rt=xs[i+1].t,fl=!!flips[i],R=p=>fl?[p[0],w-p[1]]:p;
+  const loc=[Lb,Rb,Rt,Lt].map(R),ll=fl?R(Lt):Lb,lu=fl?R(Lb):Lt,rl=fl?R(Rt):Rb,ru=fl?R(Rb):Rt;let A={a:0,tx:0,ty:0};
+  if(prev){const v1=[lu[0]-ll[0],lu[1]-ll[1]],v2=[prev.ru[0]-prev.rl[0],prev.ru[1]-prev.rl[1]];const phi=Math.atan2(v2[1],v2[0])-Math.atan2(v1[1],v1[0]);const rp=rot(ll,phi);A={a:phi,tx:prev.rl[0]-rp[0],ty:prev.rl[1]-rp[1]}}
+  const c=[(Lb[0]+Rb[0]+Rt[0]+Lt[0])/4,w/2];
+  const cur={orig:[Lb,Rb,Rt,Lt],fl,A,c,cf:ap(A,c),rl:ap(A,rl),ru:ap(A,ru),ll:ap(A,ll),lu:ap(A,lu),ap:p=>ap(A,p)};P.push(cur);prev=cur}
+ return P}
+function mtrBuild(kind,p){
+ const ESP=2.5,w=+p.a+2*ESP,b=+p.b,A=+p.A,V=+p.V||0;const SA=!!(p.__S&&p.__S.a),SB=!!(p.__S&&p.__S.b);const LA=SA?'A':f1(+p.a),LB=SB?'B':f1(b);const lead=Math.max(w*1.3,25);const t=w/2*TN;
+ let cuts,flips,info;
+ if(kind=='codo'){cuts=[{x:lead,s:1},{x:lead+A,s:-1}];flips=[0,1,0]}
+ if(kind=='quiebro'){cuts=[{x:lead,s:1},{x:lead+A,s:1}];flips=[0,1,0]}
+ if(kind=='d45'){cuts=[{x:lead,s:1}];flips=[0,1]}
+ if(kind=='viga'){cuts=[{x:lead,s:1},{x:lead+A,s:1},{x:lead+A+V,s:-1},{x:lead+2*A+V,s:-1}];flips=[0,1,0,1,0]}
+ const Lt=cuts[cuts.length-1].x+lead;const P=chain(Lt,w,cuts,flips);const gap=w*.55;
+ const sepPos=(pc,i)=>pc.orig.map(q=>[q[0]+i*gap,q[1]]);
+ const flipPos=(pc,i,s)=>pc.orig.map(q=>[q[0]+i*gap,w/2+(q[1]-w/2)*s]);
+ const asmPos=(pc,i,k)=>{const loc=pc.orig.map(q=>pc.fl?[q[0],w-q[1]]:q);const cs=[pc.c[0]+i*gap,pc.c[1]];const cc=L2(cs,pc.cf,k);return loc.map(q=>{const r=rot([q[0]-pc.c[0],q[1]-pc.c[1]],pc.A.a*k);return[r[0]+cc[0],r[1]+cc[1]]})};
+ const all=[];P.forEach((pc,i)=>{all.push(...sepPos(pc,i),...asmPos(pc,i,1))});
+ const last=P[P.length-1];const endC=L2(last.rl,last.ru,.5);const st0=[0,w/2];
+ const turn=Math.round(Math.abs(last.A.a)/D2R);
+ const off=Math.abs(endC[1]-w/2);const adv=Math.abs(endC[0]);
+ const D=A*S2;
+ const lbl=kind=='viga'?'cara lateral (alto)':'cara horizontal';
+ const STEPS=[];
+ STEPS.push({t:'Tramo recto de partida',d:`Parte de un conducto recto ya fabricado de ${LA} × ${LB} (medida interior; la cara que gira es A). Las líneas guía a 22,5° impresas en el aluminio exterior marcan dónde cortar.`,tools:[],k:'base'});
+ if(kind=='viga')STEPS.push({t:'Replantear el doble quiebro',d:`En el lateral, marca con las líneas paralelas a 22,5° el quiebro de subida y el de bajada, separados por el ancho de la viga (${f1(V)} cm).`,tools:['rotulador','líneas guía'],k:'mark'});
+ cuts.forEach((c,i)=>STEPS.push({t:i==0?'Primer corte con cuchilla recta':'Siguiente corte con cuchilla recta',d:i==0?`Corta en la ${lbl} siguiendo una línea guía a 22,5° con la cuchilla recta.`:(kind=='codo'?`Traslada la distancia R = ${f1(A)} cm y haz un segundo corte NO paralelo, también por línea guía de 22,5°.`:kind=='viga'&&i==2?`Desde el segundo corte deja el tramo recto que salva la viga (${f1(V)} cm) y corta el quiebro de bajada.`:`Traslada R = ${f1(A)} cm y haz un corte PARALELO siguiendo la línea guía de 22,5°.`),tools:['cuchilla recta MTR','sentido: de canto a canto por la línea'],k:'cut',ci:i}));
+ STEPS.push({t:'Laterales con cuchilla inclinada',d:'En los laterales contiguos corta recto con la cuchilla inclinada de 22,5°, orientándola en el sentido del ángulo de los cortes anteriores. Repite en el lateral opuesto.',tools:['cuchilla inclinada 22,5°'],k:'side'});
+ STEPS.push({t:'Cerrar los cortes',d:'Por último corta con la cuchilla recta las líneas a 22,5° de la cara opuesta que unen los cortes laterales. La pieza queda separada.',tools:['cuchilla recta MTR'],k:'close'});
+ STEPS.push({t:'Separar las piezas',d:'Separa las piezas obtenidas.',tools:[],k:'sep'});
+ STEPS.push({t:kind=='d45'?'Girar 180° la pieza':'Girar 180° la pieza central',d:kind=='codo'?'Gira 180° el elemento central sobre el eje del conducto. Cada junta pasa de 22,5° a 45°: dos juntas de 45° dan el codo de 90°.':kind=='viga'?'Gira 180° los dos elementos de cada quiebro: uno sube y el otro baja.':kind=='d45'?'Gira 180° la pieza: la junta de 22,5° pasa a ser de 45°.':'Gira 180° el elemento central: la distancia de giro determina el avance y la pérdida de carga.',tools:[],k:'flip'});
+ STEPS.push({t:'Presentar la figura',d:'Une las piezas en su posición final.',tools:[],k:'asm'});
+ STEPS.push({t:'Sellado interior con cola',d:'Aplica un cordón de Cola CLIMAVER sobre la lana de una de las piezas, junto al borde del revestimiento interior, completando todo el perímetro de la sección.',tools:['Cola CLIMAVER'],k:'glue'});
+ STEPS.push({t:'Encintar el perímetro',d:'Sella por fuera con cinta de aluminio todo el perímetro de cada junta. La figura se puede montar ya; antes de poner en marcha la instalación deja secar la cola unas 24 h.',tools:['cinta aluminio','espátula'],k:'tape'});
+ const idx=k=>STEPS.findIndex(s=>s.k==k);
+ const bb=bbox(all.concat([[0,0],[Lt,w]]),w*.35);bb[1]-=w*.3;
+ const draw=(s,u)=>{const st=STEPS[s],kd=st.k,f=fit(bb,{x:20,y:24,w:760,h:456});let o=DEFS;
+  const iS=idx('sep'),iF=idx('flip'),iA=idx('asm');
+  let mode='straight',k=0;
+  if(s<iS){mode='straight'}else if(s==iS){mode='sep';k=ease(u)}else if(s==iF){mode='flip';k=ease(u)}else if(s==iA){mode='asm';k=ease(u)}else{mode='asm';k=1}
+  if(mode=='straight'){
+   o+=pg(f,[[0,0],[Lt,0],[Lt,w],[0,w]],FOIL);
+   o+=`<g clip-path="url(#cp)">`;
+   for(let x=-w;x<Lt+w;x+=10){o+=ln(f,[x-t,0],[x+t,w],'stroke="var(--foil2)" stroke-width=".7"');o+=ln(f,[x+t,0],[x-t,w],'stroke="var(--foil2)" stroke-width=".7"')}
+   o+='</g>';o=o.replace('<g clip-path="url(#cp)">',`<clipPath id="cp">${pg(f,[[0,0],[Lt,0],[Lt,w],[0,w]])}</clipPath><g clip-path="url(#cp)">`);
+   const im=idx('mark');
+   cuts.forEach((c,i)=>{const ci=STEPS.findIndex(x=>x.ci==i);const p0=[c.x-c.s*t,0],p1=[c.x+c.s*t,w];
+    if(im>=0&&s>=im){const v=s==im?ease(u):1;o+=ln(f,p0,L2(p0,p1,v),'stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"')}
+    let v=s>ci?1:s==ci?ease(ph(u,.2,1)):0;if(v){o+=ln(f,p0,L2(p0,p1,v),'stroke="var(--woold)" stroke-width="4"');if(s==ci)o+=sentW(f,p0,p1,'',-20);if(s==ci&&u<1)o+=tool(f.X(L2(p0,p1,v)[0]),f.Y(L2(p0,p1,v)[1]),'r',-22.5*c.s).replace('var(--red)','#30343a').replace('>R<','>⟋<')}
+    if(s==ci&&i>0){const pc=cuts[i-1].x;o+=dim(f,[pc,w/2],[pc+ (c.x-pc)*ease(ph(u,0,.3)),w/2],kind=='viga'&&i==2?`viga ${f1(V)}`:`R = ${f1(c.x-pc)}`,0,'var(--blue)')}
+    if(kd=='side'||kd=='close'){[p0,p1].forEach(q=>{o+=`<circle cx="${f.X(q[0])}" cy="${f.Y(q[1])}" r="${kd=='side'?6+4*Math.sin(u*Math.PI):5}" fill="${kd=='side'?'#7a3fb0':'var(--woold)'}" opacity=".85"/>`})}
+    if(kd=='close')o+=ln(f,p0,p1,`stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" opacity="${ease(u)}"`)});
+   if(kd=='side')o+=tool(f.X(cuts[0].x),f.Y(-w*.08)+30,'i');
+   if(kd=='close')o+=tx(f,[Lt/2,-w*.25],'(cara inferior: mismos cortes)',LABM);
+   o+=dim(f,[0,0],[0,w],SA?"A (interior)":`A = ${LA} (int.)`,22);
+   o+=tx(f,[Lt/2,w+w*.18],`Vista desde arriba de la ${lbl}`,LABM);
+  } else {
+   P.forEach((pc,i)=>{let pts;if(mode=='sep')pts=pc.orig.map(q=>[q[0]+i*gap*k,q[1]]);else if(mode=='flip')pts=pc.fl?flipPos(pc,i,Math.cos(k*Math.PI)):sepPos(pc,i);else pts=asmPos(pc,i,k);
+    o+=pg(f,pts,FOIL+(mode=='flip'&&pc.fl?` opacity="${.55+.45*Math.abs(Math.cos(k*Math.PI))}"`:''));
+    // cantos cortados en amarillo
+    if(i>0)o+=ln(f,pts[0],pts[3],'stroke="var(--wool)" stroke-width="5"');if(i<P.length-1)o+=ln(f,pts[1],pts[2],'stroke="var(--wool)" stroke-width="5"');
+    if(mode=='flip'&&pc.fl){const c=L2(pts[0],pts[2],.5);o+=`<path d="M${f.X(c[0])-26},${f.Y(c[1])-30} a30 14 0 1 0 52 0" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M${f.X(c[0])+26},${f.Y(c[1])-30} l-8,-5 l2,9z" fill="var(--blue)"/>`+T(f.X(c[0]),f.Y(c[1])-50,'180°',`${LAB} font-weight="700" fill="var(--blue)"`)}});
+   if(mode=='asm'&&k==1){
+    P.forEach((pc,i)=>{if(!i)return;const gv=kd=='glue'?ease(u):s>idx('glue')?1:0;if(gv)o+=ln(f,pc.ll,L2(pc.ll,pc.lu,gv),COLA);
+     if(kd=='tape'||s>idx('tape')){const tv=kd=='tape'?ease(u):1;o+=ln(f,pc.ll,L2(pc.ll,pc.lu,tv),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`)}});
+    if(kd=='glue'&&u<1){const pc=P[1],q=L2(pc.ll,pc.lu,ease(u));o+=tool(f.X(q[0]),f.Y(q[1]),'c')}
+    if(kd=='tape'&&u<1){const pc=P[P.length-1],q=L2(pc.ll,pc.lu,ease(u));o+=tool(f.X(q[0]),f.Y(q[1]),'s')}
+    if(kind=='quiebro'||kind=='viga'){const yt=kind=='viga'?P[2].cf[1]:endC[1],xm=kind=='viga'?P[2].cf[0]:Math.max(last.rl[0],last.ru[0])+w*.15;o+=ln(f,[0,w/2],[Math.max(xm,last.rl[0]),w/2],'stroke="var(--blue)" stroke-dasharray="4 4" opacity=".6"')+dim(f,[xm,yt],[xm,w/2],`D = ${f1(Math.abs(yt-w/2))}`,0,'var(--blue)')}
+    if(kind=='codo'){o+=dim(f,L2(P[1].ll,P[1].lu,.5),L2(P[2].ll,P[2].lu,.5),`R = ${f1(A)}`,0,'var(--blue)')}
+    if(kind=='d45')o+=tx(f,[P[1].cf[0],P[1].cf[1]],'45°',`${LAB} font-size="22" font-weight="700"`);
+   }
+  }
+  return o};
+ const ok=kind!='codo'||A>w*TN+2;
+ const res=`<h3>Resultado</h3>
+ ${kind=='d45'?`<div class="big">45° <small>de giro</small></div>`:kind=='codo'?`<div class="big">${turn}° <small>de giro</small></div><div class="kv"><span>Distancia D (avance)</span><b>${f1(D)} cm</b></div>`:`<div class="big">${f1(D)} <small>cm de desplazamiento D</small></div>`}
+ ${kind!='d45'?`<div class="kv"><span>Separación R</span><b>${f1(A)} cm</b></div><div class="kv"><span>Fórmula</span><b>D = R × 0,707</b></div>`:''}
+ ${kind=='viga'?`<div class="kv"><span>Sube y baja</span><b>${f1(D)} cm</b></div><div class="kv"><span>Tramo bajo la viga</span><b>${f1(V)} cm</b></div>`:''}
+ <div class="kv"><span>Juntas a encolar y encintar</span><b>${cuts.length}</b></div>
+ <div class="kv"><span>Cinta aprox. (perímetro × juntas)</span><b>${f1(cuts.length*2*(w/Math.cos(22.5*D2R)+b))} cm</b></div>
+ ${ok?'':`<div class="alert">A es demasiado pequeña para este ancho: la pieza central se queda sin cara. Usa R mayor de ${f1(w*TN+2)} cm.</div>`}
+ ${kind!='d45'?`<p class="note">Tabla del manual (allí la separación se llama A): R 20 → D 14,1 · R 40 → D 28,3 · R 60 → D 42,4 · R 80 → D 56,6.</p>`:''}`;
+ return{steps:STEPS,draw,res}}
+
+/* ---------- 3. DERIVACIONES ---------- */
+function lineX(p,d,x){const s=(x-p[0])/d[0];return[x,p[1]+s*d[1]]}
+function inter(p,d,q,e){const den=d[0]*e[1]-d[1]*e[0];if(Math.abs(den)<1e-9)return null;const s=((q[0]-p[0])*e[1]-(q[1]-p[1])*e[0])/den;return[p[0]+s*d[0],p[1]+s*d[1]]}
+function derivBuild(kind,p){
+ const EX=5,Zi=+p.Z,Xi=+p.X,Yi=+p.Y,Y2i=+(p.Y2||p.Y),Z=Zi+EX,X=Xi+EX,Y=Yi+EX,Y2=Y2i+EX,H=Z*1.2,Lb=Math.max(Z,X,Y)*1.25;
+ const e=kind=='triple'?X+Y+Y2-Z:X+Y-Z;
+ const R=[S2,S2],Lf=[-S2,S2];let polys=[],defl=[],joints=[],bars=[];
+ if(kind=='simple'){
+  const xpoly=[[0,0],[X,0],[X,Lb*1.1],[0,Lb*1.1]];
+  const P0=[Z,0],n=[-S2,S2],P1=[P0[0]+Lb*R[0],P0[1]+Lb*R[1]],P2=[P1[0]+Y*n[0],P1[1]+Y*n[1]];
+  const Q=lineX([P0[0]+Y*n[0],P0[1]+Y*n[1]],R,X);
+  polys=[{pts:xpoly,mov:0},{pts:[[X,0],P0,P1,P2,Q],mov:1}];
+  defl=[[Q,[Q[0]-Math.min(e/2,X*.6)*S2*1.4,Q[1]-Math.min(e/2,X*.6)*S2*1.4]]];joints=[[[0,0],[Z,0]],[Q,[X,0]]];
+  bars=[{l:'X',parts:[X-e/2,e/2]},{l:'Y',parts:[e/2,Y-e/2]}];
+ }
+ if(kind=='pantalon'){
+  const nL=[S2,S2],nR=[-S2,S2];const PL1=[-Lb*S2,Lb*S2],PL2=[PL1[0]+X*nL[0],PL1[1]+X*nL[1]];const PR1=[Z+Lb*S2,Lb*S2],PR2=[PR1[0]+Y*nR[0],PR1[1]+Y*nR[1]];
+  let ap=inter([X*nL[0],X*nL[1]],Lf,[Z+Y*nR[0],Y*nR[1]],R)||[Z/2,4];if(ap[1]<2)ap=[ap[0],2];
+  const m=X-e/2;
+  polys=[{pts:[[0,0],[m,0],ap,PL2,PL1],mov:1},{pts:[[m,0],[Z,0],PR1,PR2,ap],mov:2}];joints=[[[0,0],[Z,0]],[[m,0],ap]];
+  bars=[{l:'X',parts:[X-e/2,e/2]},{l:'Y',parts:[e/2,Y-e/2]}];
+ }
+ if(kind=='triple'){
+  const xl=Y-e/4,xr=xl+X-e/2;const xpoly=[[xl,0],[xr,0],[xr,Lb*1.1],[xl,Lb*1.1]];
+  const nL=[S2,S2],nR=[-S2,S2];const PL1=[-Lb*S2,Lb*S2],PL2=[PL1[0]+Y*nL[0],PL1[1]+Y*nL[1]],QL=lineX([Y*nL[0],Y*nL[1]],Lf,xl);
+  const PR1=[Z+Lb*S2,Lb*S2],PR2=[PR1[0]+Y2*nR[0],PR1[1]+Y2*nR[1]],QR=lineX([Z+Y2*nR[0],Y2*nR[1]],R,xr);
+  polys=[{pts:xpoly,mov:0},{pts:[[0,0],[xl,0],QL,PL2,PL1],mov:1},{pts:[[xr,0],[Z,0],PR1,PR2,QR],mov:2}];
+  joints=[[[0,0],[Z,0]],[QL,[xl,0]],[QR,[xr,0]]];
+  bars=[{l:'Y',parts:[Y-e/4,e/4]},{l:'X',parts:[e/4,X-e/2,e/4]},{l:"Y'",parts:[e/4,Y2-e/4]}];
+ }
+ const main=[[0,-H],[Z,-H],[Z,0],[0,0]];
+ const all=[...main];polys.forEach(q=>all.push(...q.pts));const bb=bbox(all,Z*.18);bb[1]-=Z*.75;
+ const S=[];
+ S.push({t:'Conductos de partida',d:kind=='pantalon'?'Ejecuta las dos derivaciones laterales (medidas interiores X = '+f1(Xi)+' e Y = '+f1(Yi)+'; exteriores +5) partiendo del lado hembra, a 45°/90°. Su altura debe coincidir en el primer vértice desde la hembra; si no coincide, se unen como una derivación simple (un ramal dentro del otro).':`Fabrica como tramos rectos (figura «Tramo recto», con tus medidas interiores) el principal (Z = ${f1(Zi)} int.), ${kind=='triple'?`el recto que sigue (X = ${f1(Xi)}) y los dos ramales (Y = ${f1(Yi)}, Y' = ${f1(Y2i)})`:`el que sigue recto (X = ${f1(Xi)}) y la derivación a 45° (Y = ${f1(Yi)})`}. El reparto del manual se hace con medidas EXTERIORES: a cada interior se le suman 5 cm (2 paredes de 25 mm), así que trabajamos con Z = ${f1(Z)}, X = ${f1(X)}, Y = ${f1(Y)}${kind=='triple'?`, Y' = ${f1(Y2)}`:''}.`,tools:[],k:'base'});
+ S.push({t:'Reparto geométrico',d:kind=='triple'?`Suma las salidas y resta el principal: ${f1(X)} + ${f1(Y)} + ${f1(Y2)} − ${f1(Z)} = ${f1(e)} cm. Se reparte en cuatro partes de ${f1(e/4)} cm: dos para cada ramal y su unión con el recto.`:`Suma las salidas y resta el principal: ${f1(X)} + ${f1(Y)} − ${f1(Z)} = ${f1(e)} cm. Se reparte al 50 %: ${f1(e/2)} cm a cada conducto de salida.`,tools:['metro'],k:'bars'});
+ S.push({t:kind=='triple'?'Trasladar medidas':'Cortar hasta la salida a 45°',d:kind=='triple'?'Traslada el reparto primero a un ramal hasta la salida a 45° y luego al conducto recto, proyectando la intersección del ramal. Repite con el otro ramal.':'Todos los cortes longitudinales van rectos y los laterales a 45°. Conviene dejar solapas en alguna pieza para dar consistencia a la unión.',tools:['cuchilla recta','cuchillo a 45°'],k:'cut'});
+ if(kind!='pantalon')S.push({t:'Marcar la entrada a 45°',d:'Proyecta la medida al tramo recto para hallar el punto de intersección y traza desde él un ángulo de 45° hacia fuera: el ramal entra dentro del recto y hace de deflector, sin necesidad de deflectores añadidos.',tools:['regla escuadra 45°'],k:'mark'});
+ S.push({t:'Encajar los ramales',d:'Presenta la figura. Conecta siempre los secundarios por su lado hembra al lado macho del conducto principal.',tools:[],k:'asm'});
+ S.push({t:'Sellado interior con cola',d:'Cordón de Cola CLIMAVER sobre la lana de una de las piezas, junto al revestimiento interior, en todo el perímetro de la sección.',tools:['Cola CLIMAVER'],k:'glue'});
+ S.push({t:'Encintar',d:'Sella por fuera con cinta de aluminio todo el perímetro de las uniones.',tools:['cinta aluminio','espátula'],k:'tape'});
+ const id=k=>S.findIndex(x=>x.k==k);
+ const draw=(s,u)=>{const st=S[s],kd=st.k,f=fit(bb,{x:20,y:20,w:760,h:460});let o=DEFS;
+  const ka=s<id('asm')?0:s==id('asm')?ease(u):1;
+  o+=pg(f,main,FOIL);o+=tx(f,[Z/2,-H/2],`Z = ${f1(Zi)} int.`,`${LAB} font-size="18" font-weight="700"`);
+  o+=`<path d="M${f.X(Z/2)},${f.Y(-H*.85)} v${-H*.25*f.k}" stroke="var(--blue)" stroke-width="3" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--blue)"/></marker></defs>`;
+  polys.forEach(q=>{const dx=q.mov==1?(kind=='simple'?Z*.5:-Z*.45):q.mov==2?Z*.45:0,dy=q.mov?Z*.35:0;const pts=q.pts.map(v=>[v[0]+dx*(1-ka),v[1]+dy*(1-ka)]);o+=pg(f,pts,FOIL)});
+  // etiquetas
+  const lab=(t,pt)=>o+=tx(f,pt,t,`${LAB} font-size="17" font-weight="700"`);
+  if(kind=='simple'){lab(`X = ${f1(Xi)} int.`,[X/2,Lb*.8]);lab(`Y = ${f1(Yi)} int.`,[Z+Lb*.55*S2-Y*.3,Lb*.55*S2+Y*.3])}
+  if(kind=='pantalon'){lab(`X = ${f1(Xi)} int.`,[-Lb*.55*S2+X*.3,Lb*.55*S2+X*.3]);lab(`Y = ${f1(Yi)} int.`,[Z+Lb*.55*S2-Y*.3,Lb*.55*S2+Y*.3])}
+  if(kind=='triple'){const xl=Y-e/4;lab(`X = ${f1(Xi)} int.`,[xl+(X-e/2)/2,Lb*.85]);lab(`Y = ${f1(Yi)} int.`,[-Lb*.55*S2+Y*.3,Lb*.55*S2+Y*.3]);lab(`Y' = ${f1(Y2i)} int.`,[Z+Lb*.55*S2-Y2*.3,Lb*.55*S2+Y2*.3])}
+  // barras de reparto
+  if(s>=id('bars')){const v=s==id('bars')?ease(u):1;let y=-H-Z*.1;const hb=Z*.1;
+   bars.forEach((br,bi)=>{let x=bi==0?0:(kind=='triple'&&bi==1?Y-e/4-e/4:Z-br.parts.reduce((a,c)=>a+c,0));if(kind=='triple'&&bi==2)x=Z-(Y2);
+    br.parts.forEach((w,pi)=>{const ww=w*v;const shared=(br.parts.length==2&&((bi==0&&pi==1)||(bi>0&&pi==0)))||(br.parts.length==3&&pi!=1);
+     o+=pg(f,[[x,y],[x+ww,y],[x+ww,y-hb],[x,y-hb]],`fill="${shared?'var(--wool)':'var(--foil)'}" stroke="var(--ink)"`);if(v>.8&&w>2)o+=tx(f,[x+w/2,y-hb*.72],f1(w),`font-size="13" text-anchor="middle" fill="${shared?'#17181b':'var(--ink)'}" font-weight="600"`);x+=w});
+    o+=tx(f,[bi==0?-Z*.05:x+Z*.05,y-hb*.75],br.l,LAB);y-=hb*1.9});
+   o+=tx(f,[Z/2,y-hb*.2],`exceso ${f1(e)} cm (con exteriores) · en amarillo, el reparto`,LABM)}
+  if(kd=='cut'){const q=polys[polys.length-1].pts;const v=ease(u);const a0=q[1],a1=q[2];o+=ln(f,a0,L2(a0,a1,v),'stroke="var(--woold)" stroke-width="4"');o+=sentW(f,a0,a1,'',-20)+tool(f.X(L2(a0,a1,v)[0]),f.Y(L2(a0,a1,v)[1]),'k',45)}
+  if(kd=='mark'){polys.filter(q=>q.mov).forEach(q=>{const Q=q.pts[kind=='triple'&&q.mov==1?2:4];o+=`<circle cx="${f.X(Q[0])}" cy="${f.Y(Q[1])}" r="${6+5*ease(u)}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`})}
+  if(ka==1&&kind!='pantalon'){polys.filter(q=>q.mov).forEach(q=>{const Q=q.pts[kind=='triple'&&q.mov==1?2:4];const d=q.mov==1&&kind=='triple'?[S2,-S2]:[-S2,-S2];const L0=Math.min(e/2,Z*.25);o+=ln(f,Q,[Q[0]+d[0]*L0*1.2,Q[1]+d[1]*L0*1.2],'stroke="var(--ink)" stroke-width="3"');})}
+  if(s>=id('glue')){const v=kd=='glue'?ease(u):1;joints.forEach(j=>o+=ln(f,j[0],L2(j[0],j[1],v),COLA))}
+  if(s>=id('tape')){const v=kd=='tape'?ease(u):1;joints.forEach(j=>o+=ln(f,j[0],L2(j[0],j[1],v),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`));if(kd=='tape'&&u<1)o+=tool(f.X(lerp(0,Z,v)),f.Y(0)+12,'s')}
+  if(kd=='asm')o+=tx(f,[Z/2,-H*.25],'secundario: hembra → macho del principal',LABM);
+  return o};
+ const res=`<h3>Resultado</h3><div class="big">${f1(e)} <small>cm a repartir</small></div>
+ <div class="kv"><span>Cálculo</span><b>${kind=='triple'?`${f1(X)}+${f1(Y)}+${f1(Y2)}−${f1(Z)}`:`${f1(X)}+${f1(Y)}−${f1(Z)}`}</b></div>
+ ${kind=='triple'?`<div class="kv"><span>Cada una de las 4 partes</span><b>${f1(e/4)} cm</b></div><div class="kv"><span>Ramal Y</span><b>${f1(Y-e/4)} + ${f1(e/4)}</b></div><div class="kv"><span>Recto X</span><b>${f1(e/4)} + ${f1(X-e/2)} + ${f1(e/4)}</b></div><div class="kv"><span>Ramal Y'</span><b>${f1(e/4)} + ${f1(Y2-e/4)}</b></div>`:
+ `<div class="kv"><span>A cada salida (50 %)</span><b>${f1(e/2)} cm</b></div><div class="kv"><span>${kind=='pantalon'?'Ramal X':'Recto X'}</span><b>${f1(X-e/2)} + ${f1(e/2)}</b></div><div class="kv"><span>Ramal Y</span><b>${f1(e/2)} + ${f1(Y-e/2)}</b></div>`}
+ ${e<0?'<div class="alert">Las salidas suman menos que el principal: revisa las medidas (el reparto sería negativo).</div>':''}
+ <p class="note">Tú metes medidas interiores; el reparto se calcula con exteriores (interior + 5 cm). Ejemplo del manual (exteriores X = Y = 30, Z = 50 → 10 cm, 5 a cada salida) equivale a interiores 25 / 25 / 45. Nota: si las salidas suman lo mismo que el principal en interior, el exceso exterior es 5 cm (≠ 0), porque al sumar dos conductos hay una pared de más.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 4. ZAPATO ---------- */
+function zapatoBuild(p){
+ const Hm=+p.H,bz=+p.bz,sep=cl(+p.sep,7,10),Lm=Math.max(bz*3.2,90);
+ const x0=Lm*.35, top=0; // cara superior del principal en y=0
+ // piezas en estado recto (tramo pequeño encima)
+ const yS=Hm*.4+bz*.9, Ls=bz*2.6;
+ const c1=bz*.9, c2=c1+sep; // cortes 45° y 22.5°
+ const sx=x0-bz*.4;
+ const straightA=[[sx,yS],[sx+c1,yS],[sx+c1+bz,yS+bz],[sx,yS+bz]]; // resto (descartado/izq)
+ const straightW=[[sx+c1,yS],[sx+c2,yS],[sx+c2+bz*TN,yS+bz],[sx+c1+bz,yS+bz]];
+ const straightO=[[sx+c2,yS],[sx+Ls+sep,yS],[sx+Ls+sep,yS+bz],[sx+c2+bz*TN,yS+bz]];
+ const fw=bz*Math.SQRT2,P45=straightW[0];
+ const M=(q,k)=>{const r=rot([q[0]-P45[0],q[1]-P45[1]],-Math.PI/4*Math.min(1,k*2));const sy=k<.5?1:1-2*ease((k-.5)*2)*1;const t=L2(P45,[x0,0],k);return[r[0]+t[0],r[1]*(k<.5?1:sy)+t[1]]};
+ const finO=straightO.map(q=>M(q,1)),finW=straightW.map(q=>M(q,1));
+ const main=[[0,-Hm],[Lm,-Hm],[Lm,0],[0,0]];
+ const bb=bbox([...main,...straightA,...straightO,...finO,...finW,[sx+Ls+sep+10,yS]],12);bb[3]+=6;
+ const S=[
+ {t:'Tramo recto para el zapato',d:`Parte de un tramo recto con la sección interior de la derivación (${f1(bz)} cm; exterior ${f1(bz+5)} cm). Hazlo con la figura «Tramo recto», con escuadra o con listón. El zapato sirve para sacar derivaciones más bajas, difusores, rejillas, plenums o flexibles desde una de las cuatro caras del principal.`,tools:[],k:'base'},
+ {t:'Dos cortes en el mismo sentido',d:`Con la cuchilla recta haz dos cortes en el mismo sentido: uno a 45° y otro a 22,5°, separados ${f1(sep)} cm (entre 7 y 10 cm).`,tools:['cuchilla recta MTR'],k:'cut'},
+ {t:'Laterales con cuchilla inclinada',d:'Los lados contiguos marcados con línea recta se cortan con la cuchilla inclinada a 22,5°, orientada en el sentido de los cortes anteriores.',tools:['cuchilla inclinada 22,5°'],k:'side'},
+ {t:'Girar y unir las piezas',d:'Gira las piezas obtenidas y únelas con Cola y Cinta CLIMAVER, de forma que el lado de 45° quede hacia el conducto principal.',tools:['Cola CLIMAVER','cinta'],k:'turn'},
+ {t:'Replantear la base',d:`Marca sobre el conducto principal la base del zapato: ${f1((bz+5)*Math.SQRT2)} × ${f1((+p.ancho||bz)+5)} cm (exterior del zapato cortado a 45°). Es la ventana que vas a recortar.`,tools:['rotulador'],k:'mark'},
+ {t:'Ventana y PERFIVER H',d:'Recorta la ventana y coloca perimetralmente el PERFIVER H, de modo que el zapato apoye totalmente sobre el ala del perfil.',tools:['cuchillo','PERFIVER H'],k:'win'},
+ {t:'Colocar y encintar',d:'Presenta el zapato y sella por fuera con cinta de aluminio la unión con el conducto principal.',tools:['cinta aluminio','espátula'],k:'tape'}];
+ const draw=(s,u)=>{const kd=S[s].k,f=fit(bb,{x:20,y:20,w:760,h:460});let o=DEFS;
+  o+=pg(f,main,FOIL)+tx(f,[Lm*.78,-Hm/2],'conducto principal',LABM);
+  const win=s>=5;const wv=s==5?ease(ph(u,0,.5)):win?1:0;
+  if(s>=4){const v=s==4?ease(u):1;o+=ln(f,[x0,0],[x0+fw*v,0],'stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"')}
+  if(wv){o+=pg(f,[[x0,0],[x0+fw,0],[x0+fw,-wv*Hm*.12],[x0,-wv*Hm*.12]],'fill="var(--bg)" stroke="var(--ink)"');const pv=s==5?ease(ph(u,.5,1)):1;o+=pl(f,[[x0-1,-Hm*.1*pv],[x0-1,0],[x0+fw+1,0],[x0+fw+1,-Hm*.1*pv]],'stroke="#444a52" stroke-width="5"')+(pv>.5?tx(f,[x0+fw/2,-Hm*.28],'PERFIVER H',LABM):'')}
+  const mt=s<3?0:s==3?u:1;
+  const lift=(s>=3&&s<6)?bz*.6:(s==6?bz*.6*(1-ease(ph(u,0,.5))):0);
+  const tr=q=>{const r=M(q,mt);return[r[0],r[1]+lift*(mt>0?1:0)]};
+  const W=straightW.map(tr),O=straightO.map(tr);
+  if(mt<1)o+=pg(f,straightA,FOIL+` opacity="${s>=3?1-mt:1}"`);
+  o+=pg(f,W,FOIL)+pg(f,O,FOIL);
+  if(s>=1&&mt==0){[[straightW[0],straightW[3]],[straightW[1],straightW[2]]].forEach((L,i)=>{const v=s==1?ease(ph(u,i*.5,i*.5+.5)):1;if(v)o+=ln(f,L[0],L2(L[0],L[1],v),'stroke="var(--woold)" stroke-width="4"')});
+   if(s==1)o+=tx(f,[sx+c1+bz*.5,yS+bz*1.25],'45°',LAB)+tx(f,[sx+c2+bz*.3,yS+bz*1.25],'22,5°',LAB)+dim(f,[sx+c1,yS],[sx+c2,yS],`${f1(sep)}`,18)}
+  if(s==2)[[straightW[0],straightW[3]],[straightW[1],straightW[2]]].forEach(L=>L.forEach(q=>o+=`<circle cx="${f.X(q[0])}" cy="${f.Y(q[1])}" r="${6+4*Math.sin(u*Math.PI)}" fill="#7a3fb0" opacity=".85"/>`));
+  if(mt==1){o+=ln(f,W[1],W[2],COLA);o+=tx(f,L2(O[2],O[3],.5).map((v,i)=>v+(i?bz*.25:0)),'salida a 45°',LAB)}
+  if(s==6){const v=ease(ph(u,.5,1));o+=ln(f,[x0,0],[x0+fw*v,0],`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`)+ln(f,W[1],L2(W[1],W[2],v),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`)}
+  o+=dim(f,[0,-Hm],[0,0],`${f1(Hm)}`,22);
+  return o};
+ const bE=bz+5,aE=(+p.ancho||bz)+5,base=bE*Math.SQRT2;
+ const res=`<h3>Resultado</h3><div class="big">${f1(base)} <small>cm de base (exterior)</small></div>
+ <div class="kv"><span>Sección interior → exterior</span><b>${f1(bz)} → ${f1(bE)} cm</b></div>
+ <div class="kv"><span>Ventana en el principal</span><b>${f1(base)} × ${f1(aE)} cm</b></div>
+ <div class="kv"><span>Separación entre cortes</span><b>${f1(sep)} cm</b></div>
+ <div class="kv"><span>PERFIVER H (perímetro ventana)</span><b>${f1(2*(base+aE))} cm</b></div>
+ <div class="kv"><span>Cortes</span><b>45° + 22,5°</b></div><div class="kv"><span>Base = (interior + 5) × 1,414</span><b>salida a 45°</b></div>
+ ${bz>=Hm?'<div class="alert">El zapato suele usarse cuando la derivación es menor que el principal.</div>':''}
+ <p class="note">La base exacta depende de cómo presentes las piezas; replantéala siempre sobre el conducto antes de recortar.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 5. REDUCCIONES ---------- */
+function red1Build(p){
+ const a=+p.a,c=+p.c,b=+p.b,cu=cl(+p.cu,7,10),imp=p.tipo!='ret';const r=a-c;const Lr=+p.Lr>0?+p.Lr:7*r;const Lt=Lr+2*cu;
+ // desarrollo U: horizontal = longitud; vertical: lateral izq (a+1→c+1), centro b, lateral der (a+2→c+2)
+ const w0=imp?a:c,w1=imp?c:a; // impulsión: reduce avanzando de hembra(izq) a macho(dcha)
+ const g1=a+1+2,g2=g1+b+2; // posiciones de corte (aprox)
+ const prof=(add)=>[[0,g1-(w0+add)],[cu,g1-(w0+add)],[cu+Lr,g1-(w1+add)],[Lt,g1-(w1+add)]];
+ const leftEdge=prof(1),rightEdge=prof(2).map(q=>[q[0],g2+(g1-q[1])]);
+ const H=g2+a+4;
+ const S=[
+ {t:'Marcar los cuellos rectos',d:`Marca en la cara interior dos cuellos rectos de ${f1(cu)} cm, uno en cada extremo. Dan un plano de conexión recto y ayudan a mecanizar machos y hembras.`,tools:['metro','rotulador'],k:'cu'},
+ {t:'Cortes de la U con regla e Intermedia',d:`Con la Regla Escuadra y la herramienta Intermedia (roja) traslada las medidas interiores: el primer corte a la medida mayor del lado que reduce (${f1(a)}) y el segundo a la del lado constante (${f1(b)}), que coincide con la tapa.`,tools:['Regla Escuadra','Intermedia (roja)'],k:'u'},
+ {t:'Marcar la reducción',d:`Desde el corte de la Intermedia hacia fuera marca la reducción en el lado ${imp?'macho (impulsión)':'hembra (retorno)'}. Al plegar la U, el lateral izquierdo no pierde sección y el derecho pierde 1 cm; con la tapa de doble solapa ambos pierden 1 cm. Por eso: izquierdo +1 cm, derecho +2 cm.`,tools:['rotulador'],k:'mk'},
+ {t:'Cortar los lados de la reducción',d:'Corta los lados de la reducción en recto con el cuchillo o la cuchilla de hoja recta.',tools:['cuchillo'],k:'cut'},
+ {t:'Fabricar la tapa',d:`Pasa la herramienta Final (azul) por ambos lados de la tapa, con la solapa siempre por fuera. Si usas la escuadra, esta da +1 cm: réstalo a la medida interior (${f1(b)} → ${f1(b-1)}). Si marcas la medida directamente en el panel, pasa la Final sin escuadra.`,tools:['Final (azul)'],k:'tapa'},
+ {t:'Cortes de ayuda al plegado',d:'Haz dos cortes a la altura de los cuellos para ayudar a plegar U + tapa, según pliegue hacia dentro o hacia fuera, sin dejar cortes abiertos por el interior.',tools:['cuchillo'],k:'help'},
+ {t:'Unir U + tapa',d:'Une las dos piezas con grapas y cinta de aluminio: ya tienes la reducción a una cara.',tools:['grapadora','cinta aluminio'],k:'join'}];
+ const bbF=bbox([[-8,-6],[Lt+8,H+6],[-8,H+b+30]],4);
+ const draw=(s,u)=>{const kd=S[s].k;let o=DEFS;
+  if(kd!='join'){
+   const f=fit([-14,-12,Lt+14,H+b+24],{x:20,y:16,w:760,h:470});
+   const showTapa=s>=4;
+   const cutV=s>=3?(s==3?ease(u):1):0;
+   // panel
+   const panel=[[0,0],[Lt,0],[Lt,H],[0,H]];
+   o+=pg(f,panel,`fill="url(#foil)" stroke="var(--ink)" opacity="${cutV?1-cutV*.75:1}"`);
+   const shape=[...leftEdge,...rightEdge.slice().reverse()];
+   if(cutV)o+=pg(f,shape,FOIL);
+   
+   if(s>=1){const v=s==1?ease(u):1;[g1,g2].forEach((g,i)=>{const vi=s==1?ph(u,i*.5,i*.5+.5):1;o+=ln(f,[0,g],[Lt*ease(vi),g],'stroke="var(--red)" stroke-width="3"')});if(s==1){o+=sentW(f,[0,u<.5?g1:g2],[Lt,u<.5?g1:g2],'',-20);o+=tool(f.X(Lt*ease(ph(u,u<.5?0:.5,u<.5?.5:1))),f.Y(u<.5?g1:g2),'r',-90)}}
+   if(s>=0){const v=s==0?ease(u):1;[cu,Lt-cu].forEach(x=>o+=ln(f,[x,0],[x,H*v],'stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"'));o+=dim(f,[0,H],[cu,H],`${f1(cu)}`,18)+dim(f,[cu,H],[cu+Lr,H],`reducción ${f1(Lr)}`,18)+dim(f,[cu+Lr,H],[Lt,H],`${f1(cu)}`,18)}
+   if(s>=2){const v=s==2?ease(u):1;[leftEdge,rightEdge].forEach(E=>{o+=pl(f,E.slice(0,1+Math.ceil(3*v)),'stroke="var(--red)" stroke-width="2" stroke-dasharray="6 3"')});
+    o+=tx(f,[cu/2,(leftEdge[0][1]+g1)/2],`${f1((imp?a:c)+1)}`,LAB)+tx(f,[Lt-cu/2,(leftEdge[3][1]+g1)/2],`${f1((imp?c:a)+1)}`,LAB)+tx(f,[cu/2,(rightEdge[0][1]+g2)/2],`${f1((imp?a:c)+2)}`,LAB)+tx(f,[Lt-cu/2,(rightEdge[3][1]+g2)/2],`${f1((imp?c:a)+2)}`,LAB)}
+   o+=tx(f,[Lt/2,(g1+g2)/2],`B = ${f1(b)}`,`${LAB} font-weight="700"`);
+   if(s==3){const q=L2(leftEdge[1],leftEdge[2],ease(u));o+=sentW(f,leftEdge[1],leftEdge[2],'',-18)+tool(f.X(q[0]),f.Y(q[1]),'k')}
+   if(showTapa){const y0=H+8,v=s==4?ease(u):1;o+=pg(f,[[0,y0],[Lt,y0],[Lt,y0+b+10],[0,y0+b+10]],FOIL);[y0+5,y0+5+b].forEach((y,i)=>{o+=ln(f,[0,y],[Lt*ease(s==4?ph(u,i*.5,i*.5+.5):1),y],'stroke="var(--blue)" stroke-width="3"')});o+=tx(f,[Lt/2,y0+5+b/2],`tapa · interior ${f1(b)} (con escuadra ${f1(b-1)})`,LAB)}
+   if(s==5){[cu,Lt-cu].forEach(x=>{const v=ease(u);[g1,g2].forEach(g=>o+=ln(f,[x,g-3*v],[x,g+3*v],'stroke="var(--ink)" stroke-width="3"'))})}
+  } else {
+   // alzado final
+   const f=fit([-20,-a*.4-10,Lt+20,a+20],{x:30,y:30,w:740,h:440});const v=ease(u);
+   const prof=[[0,0],[Lt,0],[Lt,w1],[cu+Lr,w1],[cu,w0],[0,w0]];
+   o+=pg(f,prof,FOIL);o+=ln(f,[0,0],[Lt*v,0],`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`);
+   o+=dim(f,[0,0],[0,w0],`${f1(w0)}`,24)+dim(f,[Lt,w1],[Lt,0],`${f1(w1)}`,24)+dim(f,[0,0],[Lt,0],`${f1(Lt)} total`,-26);
+   o+=`<path d="M${f.X(Lt*.2)},${f.Y(w1*.4)} h${Lt*.6*f.k}" stroke="var(--blue)" stroke-width="3" marker-end="url(#ar2)"/><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--blue)"/></marker></defs>`+tx(f,[Lt*.5,w1*.4+6],`aire (${imp?'impulsión':'retorno'})`,`${LAB} fill="var(--blue)"`);
+   o+=tx(f,[Lt/2,-a*.3],'Alzado de la reducción terminada',LABM)}
+  return o};
+ const res=`<h3>Resultado</h3><div class="big">${f1(Lt)} <small>cm de pieza</small></div>
+ <div class="kv"><span>Reduce</span><b>${f1(a)} → ${f1(c)} (${f1(r)} cm)</b></div>
+ <div class="kv"><span>Longitud recomendada 7:1</span><b>${f1(7*r)} cm</b></div>
+ <div class="kv"><span>Cuellos</span><b>2 × ${f1(cu)} cm</b></div>
+ <div class="kv"><span>Lateral izquierdo</span><b>${f1(a+1)} → ${f1(c+1)}</b></div>
+ <div class="kv"><span>Lateral derecho</span><b>${f1(a+2)} → ${f1(c+2)}</b></div>
+ <div class="kv"><span>Tapa (con escuadra)</span><b>${f1(b-1)}</b></div>
+ <div class="kv"><span>Reduce por el lado</span><b>${imp?'macho':'hembra'}</b></div>
+ ${Lr<7*r?`<div class="alert">Más corta que la relación 7:1 recomendada: más pérdida de carga y ruido.</div>`:''}
+ ${r<=0?'<div class="alert">La medida final debe ser menor que la inicial.</div>':''}
+ <p class="note"><b>Escuadra:</b> los +1 / +2 cm de los laterales y el −1 de la tapa salen de cómo la Regla Escuadra mete el pliegue; son los del manual ISOVER.<br><b>Sin escuadra (listón):</b> no uses los +1/+2. Abre la figura «Tramo recto · U + Tapa» en modo listón, mira las líneas para ${f1(a)}×${f1(b)} (extremo grande) y para ${f1(c)}×${f1(b)} (extremo pequeño), márcalas en cada extremo de la pieza (tras los cuellos) y únelas: el listón se coloca sobre esas líneas inclinadas y la herramienta corre igual. Las caras quedan a medida interior exacta.</p>`;
+ return{steps:S,draw,res}}
+
+function red2Build(p){
+ const A=+p.A,A2=+p.A2,B=+p.B,B2=+p.B2,C=+p.C,cu=cl(+p.cu,7,10),so=6;
+ const Lt=C+2*cu;const ax=Math.max(A,A2)/2+so+4;
+ const tapa=[[0,-A/2],[cu,-A/2],[cu+C,-A2/2],[Lt,-A2/2],[Lt,A2/2],[cu+C,A2/2],[cu,A/2],[0,A/2]];
+ const sol=tapa.map(q=>[q[0],q[1]+Math.sign(q[1])*so]);
+ const dB=(B-B2)/2,slant=Math.hypot(C,(A-A2)/2);const Le=2*cu+slant;
+ const env=[[0,0],[cu,0],[cu+slant,dB],[Le,dB],[Le,dB+B2+2],[cu+slant,dB+B2+2],[cu,B+2],[0,B+2]];
+ const S=[
+ {t:'Ejes de simetría',d:`Traza los ejes de simetría que delimitan las tapas superior e inferior y la distancia C = ${f1(C)} cm entre el conducto de lado A y el de lado A'.`,tools:['regla','rotulador'],k:'ax'},
+ {t:'Cuellos rectos',d:`Marca dos cuellos rectos de ${f1(cu)} cm en cada tapa (7–10 cm) para poder hacer después machos y hembras y conectar en el plano horizontal.`,tools:['metro'],k:'cu'},
+ {t:'Marcar la reducción',d:`Sobre los ejes marca A = ${f1(A)} y A' = ${f1(A2)}: el lado reduce ${f1(A-A2)} cm, ${f1((A-A2)/2)} a cada lado del centro. Deja al menos 6 cm a cada lado para sacar las solapas con la Final, siempre por fuera.`,tools:['rotulador'],k:'mk'},
+ {t:'Cortar por el eje',d:'Corta por el eje de simetría para obtener la tapa y pasa la Final por fuera de la línea marcada para hacer las solapas. Con escuadra: la regla sobre la tapa y la Final por fuera. Sin escuadra: listón sobre la tapa, 5 cm por dentro de la línea, y la Final pegada a él: el escalón cae en la línea y la solapa sale hacia fuera. En el otro lado gira la placa 180°.',tools:['cuchillo','Final (azul)'],k:'cut'},
+ {t:'Machos y hembras',d:'Mecaniza los machos y las hembras en los cuellos para la conexión con los conductos.',tools:['herramienta machiembrado'],k:'mh'},
+ {t:'Envolventes laterales',d:`Corta las envolventes en recto con la medida interior +2 cm (${f1(B)} → ${f1(B+2)} y ${f1(B2)} → ${f1(B2+2)}). Ten en cuenta los dos giros: necesitan más longitud de panel (${f1(Le)} cm aquí).`,tools:['cuchillo'],k:'env'},
+ {t:'Grapar y encintar',d:'Grapa y encinta cada pieza para obtener la figura. Si va pegada al techo, deja las solapas en las tapas de arriba y abajo para poder grapar y sellar.',tools:['grapadora','cinta aluminio'],k:'join'}];
+ const draw=(s,u)=>{const kd=S[s].k;let o=DEFS;const v=ease(u);
+  const f=fit([-10,-ax-12,Math.max(Lt,Le)+10,ax+B+30],{x:20,y:16,w:760,h:470});
+  if(kd!='join'){
+   const yE=ax+8;
+   o+=pg(f,[[0,-ax],[Lt,-ax],[Lt,ax],[0,ax]],`fill="url(#foil)" stroke="var(--ink)" opacity="${s>=3?.25:1}"`);
+   o+=ln(f,[0,0],[Lt*(s==0?v:1),0],'stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="10 4 2 4"');
+   o+=dim(f,[cu,-ax],[cu+C,-ax],`C = ${f1(C)}`,18);
+   if(s>=1){[cu,cu+C].forEach(x=>o+=ln(f,[x,-ax],[x,-ax+2*ax*(s==1?v:1)],'stroke="var(--ink)" stroke-dasharray="5 4"'))}
+   if(s>=2){const w=s==2?v:1;o+=pl(f,tapa.slice(0,1+Math.ceil(7*w)),'stroke="var(--red)" stroke-width="2" stroke-dasharray="6 3"');o+=pl(f,sol,'stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3"');o+=dim(f,[-2,-A/2],[-2,A/2],`A ${f1(A)}`,20)+dim(f,[Lt+2,A2/2],[Lt+2,-A2/2],`A' ${f1(A2)}`,20)}
+   if(s>=3){o+=pg(f,sol,FOIL+` opacity="${s==3?v:1}"`)+pg(f,tapa,'fill="none" stroke="var(--blue)" stroke-width="2"')}
+   if(s>=4){[0,Lt].forEach(x=>{const xx=x==0?2.5:Lt-2.5;o+=ln(f,[xx,-A/2*(x?A2/A:1)],[xx,A/2*(x?A2/A:1)],`stroke="var(--woold)" stroke-width="${(5*f.k).toFixed(1)}" opacity="${s==4?v:1}"`)})}
+   if(s>=5){const ww=s==5?v:1;const E=env.map(q=>[q[0],yE+q[1]]);o+=pg(f,E,FOIL+` opacity="${ww}"`)+tx(f,[Le/2,yE+B/2+1],`envolvente ${f1(B+2)} → ${f1(B2+2)} · largo ${f1(Le)}`,LAB)}
+  } else {
+   const ff=fit([-20,-A/2-30,Lt+20,A/2+40],{x:30,y:30,w:740,h:440});
+   o+=pg(ff,tapa,FOIL);o+=pl(ff,[tapa[0],tapa[1],tapa[2],tapa[3]],`${TAPE} stroke-width="${(6.3*ff.k*v).toFixed(1)}"`);
+   o+=dim(ff,[0,-A/2],[0,A/2],`${f1(A)}×${f1(B)}`,26)+dim(ff,[Lt,A2/2],[Lt,-A2/2],`${f1(A2)}×${f1(B2)}`,26);
+   o+=tx(ff,[Lt/2,A/2+18],'Planta de la embocadura terminada',LABM)}
+  return o};
+ const res=`<h3>Resultado</h3><div class="big">${f1(A)}×${f1(B)} → ${f1(A2)}×${f1(B2)}</div>
+ <div class="kv"><span>Tapas: largo total</span><b>${f1(Lt)} cm</b></div>
+ <div class="kv"><span>Reducción por lado</span><b>${f1((A-A2)/2)} cm</b></div>
+ <div class="kv"><span>Solapa mínima</span><b>6 cm por lado</b></div>
+ <div class="kv"><span>Envolventes (+2 cm)</span><b>${f1(B+2)} → ${f1(B2+2)}</b></div>
+ <div class="kv"><span>Largo envolvente (giros)</span><b>${f1(Le)} cm</b></div>
+ <p class="note">Ejemplo del manual: 20×40 → 20×15 con C = 50; las envolventes pasan de 20 a 22 y de 15 a 17. Se hace por el método tradicional de tapas.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 6. CONEXIONES Y REGISTROS ---------- */
+function fixings(side){return Math.max(2,Math.ceil(Math.max(0,side-10)/20)+1)}
+function frameBuild(kind,p){
+ const W=+p.W,H=+p.H;
+ const nW=fixings(W),nH=fixings(H),nt=2*nW+2*nH;
+ const SS={
+  maq:[{t:'Fijar el PERFIVER H al bastidor',d:'Une la solapa del PERFIVER H con el bastidor de la máquina (o compuerta, regulador…) mediante fijaciones mecánicas.',tools:['PERFIVER H'],k:'frame'},
+   {t:'Meter el panel y atornillar',d:`Introduce el canto del conducto en el marco de PERFIVER H y fíjalo por cada lado con tornillos rosca chapa o remaches que atraviesen perfil y bastidor: dos cerca de los extremos y el resto cada 15–20 cm (${nt} fijaciones).`,tools:['tornillo rosca chapa','remaches'],k:'screw'},
+   {t:'Sellar con cinta',d:'Sella con Cinta CLIMAVER todo el perímetro de la unión. En máquinas de alto caudal y presión, solo cinta sin perfil ni fijación no garantiza la estanqueidad.',tools:['cinta aluminio'],k:'tape'}],
+  rej:[{t:'Abrir la ventana',d:`Traza y corta en el conducto principal una ventana con las medidas del ramal (${f1(W)} × ${f1(H)}).`,tools:['cuchillo'],k:'win'},
+   {t:'Marco de PERFIVER H',d:'Corta el PERFIVER H a la medida del marco (se puede cortar a 45° o a 90°) e insértalo en el canto de la ventana.',tools:['PERFIVER H'],k:'frame'},
+   {t:'Colocar el ramal',d:'Apoya el ramal en la pestaña del PERFIVER H ya instalado y encíntalo al conducto principal.',tools:['cinta aluminio'],k:'branch'},
+   {t:'Premarco de la rejilla',d:'Coloca el premarco de la rejilla en el conducto y encíntalo por el interior: desde la estancia se encaja después el marco de la rejilla sobre el premarco.',tools:['cinta aluminio'],k:'tape'}],
+  reg:[{t:'Trazar y abrir',d:`Traza en el conducto el registro (${f1(W)} × ${f1(H)}), corta la ventana y sácala.`,tools:['cuchillo'],k:'win'},
+   {t:'Marco de PERFIVER H',d:'Corta el PERFIVER H a medida (45° o 90°) e insértalo en el canto de la ventana.',tools:['PERFIVER H'],k:'frame'},
+   {t:'Tapa y cinta',d:'Vuelve a colocar la pieza extraída como tapa y encíntala por fuera con Cinta CLIMAVER para garantizar la estanqueidad.',tools:['cinta aluminio'],k:'tape'}]}[kind];
+ const M=Math.max(W,H)*.45;const bb=[-M,-M,W+M,H+M];
+ const draw=(s,u)=>{const kd=SS[s].k,f=fit(bb,{x:30,y:24,w:740,h:452});let o=DEFS;const v=ease(u);
+  const k=SS.findIndex(x=>x.k==kd);
+  if(kind=='maq'){
+   o+=pg(f,[[-M*.6,-M*.6],[W+M*.6,-M*.6],[W+M*.6,H+M*.6],[-M*.6,H+M*.6]],'fill="#6d737c" stroke="var(--ink)"')+tx(f,[W/2,H+M*.35],'bastidor de la máquina',`${LAB} fill="#fff"`);
+   o+=pg(f,[[0,0],[W,0],[W,H],[0,H]],'fill="#2a2c31"');
+   const fr=s==0?v:1;o+=pg(f,[[-3,-3],[W+3,-3],[W+3,H+3],[-3,H+3]],`fill="none" stroke="#c7ccd2" stroke-width="${(5*f.k).toFixed(1)}" opacity="${fr}"`);
+   if(s>=1){o+=pg(f,[[0,0],[W,0],[W,H],[0,H]],FOIL+` opacity="${s==1?ph(u,0,.3):1}"`)+tx(f,[W/2,H/2],'conducto',LABM);
+    const pts=[];for(let i=0;i<nW;i++){const x=lerp(5,W-5,nW>1?i/(nW-1):.5);pts.push([x,-3],[x,H+3])}for(let i=0;i<nH;i++){const y=lerp(5,H-5,nH>1?i/(nH-1):.5);pts.push([-3,y],[W+3,y])}
+    const sv=s==1?ph(u,.3,1):1;pts.slice(0,Math.ceil(pts.length*sv)).forEach(q=>o+=`<circle cx="${f.X(q[0])}" cy="${f.Y(q[1])}" r="4.5" fill="#222" stroke="#fff" stroke-width="1.2"/>`)}
+   if(s>=2){const per=[[-3,-3],[W+3,-3],[W+3,H+3],[-3,H+3],[-3,-3]];const tot=4;const n=v*tot;o+=pl(f,per.slice(0,1+Math.floor(n)).concat(n<tot?[L2(per[Math.floor(n)],per[Math.floor(n)+1],n%1)]:[]),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`)}
+   o+=dim(f,[0,-3],[W,-3],`${f1(W)}`,M*f.k*.35)+dim(f,[W+3,0],[W+3,H],`${f1(H)}`,M*f.k*.35);
+  } else {
+   const D=Math.max(W,H)*1.6;const bx=[[-M*.8,-M*.8],[W+M*.8,-M*.8],[W+M*.8,H+M*.8],[-M*.8,H+M*.8]];
+   o+=pg(f,bx,FOIL)+tx(f,[W/2,-M*.55],kind=='rej'?'cara del conducto principal':'cara del conducto',LABM);
+   const wv=s==0?v:1;
+   if(s==0)o+=pg(f,[[0,0],[W,0],[W,H],[0,H]],'fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 4"');
+   const lift=kind=='reg'?(s==0?v:s==1?1:s==2?1-ease(ph(u,0,.5)):0):wv;
+   if(s>=0)o+=pg(f,[[0,0],[W,0],[W,H],[0,H]],'fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"');
+   if(kind=='reg'){const dx=lift*W*.7,dy=lift*H*.5;o+=pg(f,[[dx,dy],[W+dx,dy],[W+dx,H+dy],[dx,H+dy]],FOIL+' stroke-dasharray="0"')+tx(f,[W/2+dx,H/2+dy],'tapa',LAB)}
+   if(s>=1){const fr=s==1?v:1;o+=pg(f,[[0,0],[W,0],[W,H],[0,H]],`fill="none" stroke="#444a52" stroke-width="${(4*f.k).toFixed(1)}" opacity="${fr}"`);if(s==1)o+=tx(f,[W/2,-6],'PERFIVER H',LAB)}
+   if(kind=='rej'&&s>=2){const bv=s==2?v:1;o+=pg(f,[[W*.08,H*.08],[W*.92,H*.08],[W*.92,H*.92],[W*.08,H*.92]],`fill="var(--foil2)" opacity="${.5*bv}" stroke="var(--ink)"`)+tx(f,[W/2,H/2],'ramal',LAB)}
+   if(s==SS.length-1){const per=[[0,0],[W,0],[W,H],[0,H],[0,0]];const n=v*4;o+=pl(f,per.slice(0,1+Math.floor(n)).concat(n<4?[L2(per[Math.floor(n)],per[Math.floor(n)+1],n%1)]:[]),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`);
+    if(kind=='rej')o+=pg(f,[[-4,-4],[W+4,-4],[W+4,H+4],[-4,H+4]],`fill="none" stroke="var(--ink)" stroke-width="2" opacity="${v}"`)+tx(f,[W/2,H+10],'premarco',LAB)}
+   o+=dim(f,[0,0],[W,0],`${f1(W)}`,30)+dim(f,[W,0],[W,H],`${f1(H)}`,30);
+  }
+  return o};
+ const Lc=+p.Lc||0;
+ let res=`<h3>Resultado</h3><div class="big">${f1(2*(W+H))} <small>cm de PERFIVER H</small></div>`;
+ if(kind=='maq')res+=`<div class="kv"><span>Fijaciones lado ${f1(W)}</span><b>${nW} × 2</b></div><div class="kv"><span>Fijaciones lado ${f1(H)}</span><b>${nH} × 2</b></div><div class="kv"><span>Total fijaciones</span><b>${nt}</b></div>
+  <div class="kv"><span>Tramo recto tras ventilador</span><b>${f1(1.5*Math.max(W,H))}–${f1(2.5*Math.max(W,H))} cm</b></div><p class="note">El tramo recto tras la salida debe medir 1,5–2,5 veces la dimensión mayor de la boca del ventilador. Las reducciones, con 15° de inclinación máxima. En un codo, gira en el mismo sentido que el ventilador; radio mínimo 15 cm. Una brida flexible evita transmitir vibraciones.</p>`;
+ if(kind=='reg'){const nr=Math.max(1,Math.ceil(Lc/7.5));res+=`<div class="kv"><span>Longitud de red</span><b>${f1(Lc)} m</b></div><div class="kv"><span>Registros mínimos por longitud</span><b>${nr}</b></div><p class="note">UNE-EN 12097: pon un registro cuando desde el anterior haya más de 7,5 m, más de un cambio de dirección de más de 45° o más de un cambio de sección. Rejillas y difusores desmontables cuentan como registro.</p>`}
+ if(kind=='rej')res+=`<div class="kv"><span>Ventana</span><b>${f1(W)} × ${f1(H)}</b></div><p class="note">Esquema del manual: conducto, cinta, deflector, marco metálico, compuerta, rejilla, collar rectangular y marco de unión con PERFIVER.</p>`;
+ return{steps:SS,draw,res}}
+
+function difusorBuild(p){
+ const Dm=+p.D,Lf=+p.Lf;const Dc=Dm/10;
+ const S=[{t:'Tapa en el zapato',d:'Con el zapato ya insertado en el ramal principal (marco perimetral de PERFIVER H), coloca una tapa en su extremo y marca y corta el perímetro del manguito corona.',tools:['cuchillo','PERFIVER H'],k:'cap'},
+ {t:'Manguito corona',d:'Inserta el manguito corona en la tapa con las uñas hacia abajo y dóblalas hacia dentro: queda rebordeado todo el espesor y fijado.',tools:['manguito corona'],k:'col'},
+ {t:'Conectar el flexible',d:'Conecta el conducto flexible al manguito corona y séllalo con Cinta CLIMAVER.',tools:['FLEXIVER','cinta'],k:'flex'},
+ {t:'Al difusor o plenum',d:'Conecta el otro extremo al plenum con manguito corona o a la boca circular del difusor. El flexible va totalmente desplegado, con curvas de radio ≥ su diámetro y como máximo 1,5 m.',tools:['FLEXIVER','cinta'],k:'dif'}];
+ const bb=[-20,-70,150,40];
+ const draw=(s,u)=>{const f=fit(bb,{x:20,y:20,w:760,h:460});let o=DEFS;const v=ease(u);
+  o+=pg(f,[[-20,0],[150,0],[150,30],[-20,30]],FOIL)+tx(f,[110,15],'conducto principal',LABM);
+  const zx=20,zw=Math.max(Dc*1.4,16);
+  o+=pg(f,[[zx,0],[zx+zw,0],[zx+zw+6,-10],[zx+6,-10]],FOIL);
+  o+=pl(f,[[zx-1,0],[zx+zw+1,0]],'stroke="#444a52" stroke-width="4"');
+  const cy=-10;const cx=zx+6+zw/2;
+  if(s>=0){const cv=s==0?v:1;o+=ln(f,[zx+6,cy],[zx+6+zw*cv,cy],'stroke="var(--ink)" stroke-width="4"')}
+  if(s>=1){const cv=s==1?v:1;o+=pg(f,[[cx-Dc/2,cy],[cx+Dc/2,cy],[cx+Dc/2,cy-6*cv],[cx-Dc/2,cy-6*cv]],'fill="#aeb4bb" stroke="var(--ink)"')}
+  if(s>=2){const pv=s==2?v:1;const pts=[];const end=[cx+70,-58];for(let i=0;i<=40*pv;i++){const t=i/40;const x=lerp(cx,end[0],t),y=lerp(cy-6,end[1],Math.sin(t*Math.PI/2));pts.push([x,y])}
+   o+=pl(f,pts,`stroke="#c0c6cc" stroke-width="${(Dc*f.k).toFixed(1)}" stroke-linecap="round"`)+pl(f,pts,`stroke="#8b929a" stroke-width="${(Dc*f.k).toFixed(1)}" stroke-dasharray="2 ${(2.5).toFixed(1)}" stroke-linecap="butt" opacity=".6"`)}
+  if(s>=3){const dv=s==3?v:1;o+=pg(f,[[cx+70-Dc*1.4,-58],[cx+70+Dc*1.4,-58],[cx+70+Dc*2.2,-66],[cx+70-Dc*2.2,-66]],`fill="var(--foil)" stroke="var(--ink)" opacity="${dv}"`)+tx(f,[cx+70,-74],'difusor',LAB)}
+  o+=tx(f,[zx+zw/2,8],'zapato',LAB);
+  return o};
+ const ok=Lf<=1.5,okD=Dm>=102&&Dm<=406;
+ const res=`<h3>Resultado</h3><div class="big">Ø ${f1(Dm)} <small>mm</small></div>
+ <div class="kv"><span>Radio mínimo de curva</span><b>${f1(Dm)} mm</b></div>
+ <div class="kv"><span>Longitud del flexible</span><b>${f1(Lf)} m</b></div>
+ ${ok?'<div class="alert okk">Longitud dentro del límite de 1,5 m.</div>':'<div class="alert">El RITE limita cada conexión flexible a 1,5 m.</div>'}
+ ${okD?'':'<div class="alert">Los flexibles y manguitos corona del sistema van de 102 a 406 mm.</div>'}
+ <p class="note">FLEXIVER CLIMA (aislado) para climatización; FLEXIVER D (sin aislamiento) para ventilación.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 7. REFUERZOS Y SOPORTES ---------- */
+const RT=[[400,[0,0,0,0]],[500,[0,0,0,1200]],[599,[0,0,1200,600]],[750,[0,1200,600,600]],[899,[1200,1200,600,600]],[1050,[1200,1200,600,600]],[1199,[1200,600,600,600]],[1499,[600,600,400,400]],[1e9,[600,600,400,400]]];
+function refBuild(p){
+ const side=+p.side,Pa=+p.Pa,Lm=+p.Lm,ret=p.tipo=='ret';
+ const band=Pa<200?0:Pa<=400?1:Pa<=600?2:3;const row=RT.find(r=>side<=r[0]);const dr=Pa>800?-1:row[1][band];
+ const ds=side<900?2.4:side<=1500?1.8:1.2;
+ const nref=dr>0?Math.max(0,Math.ceil(Lm*1000/dr)-1):0;const nsop=Math.ceil(Lm/ds)+1;
+ const S=[{t:'Marcos de refuerzo',d:dr>0?`Con lado de ${side} mm y ${Pa} Pa, coloca marcos perimetrales continuos por fuera cada ${dr} mm. Las varillas roscadas que atraviesan el conducto se desaconsejan.`:dr==0?`Con lado de ${side} mm y ${Pa} Pa no hace falta refuerzo según la tabla.`:'Por encima de 800 Pa el conducto no es apto.',tools:['carril perforado','escuadras de esquina'],k:'ref'},
+ {t:ret?'Fijación tipo sándwich (retorno)':'Marco ajustado (impulsión)',d:ret?'En retorno (presión negativa) une el marco al panel con tornillos M6 de unos 35 mm y pletinas o arandelas por dentro, separadas como máximo 400 mm.':'En impulsión ajusta al máximo el marco por fuera para no necesitar fijaciones entre marco y conducto.',tools:ret?['tornillo M6 ~35 mm','pletina']:[],k:'fix'},
+ {t:'Soportes horizontales',d:`Perfil en U de 15×25 mm en chapa galvanizada de 0,8 mm colgado con dos varillas roscadas de M4 como mínimo, cada ${f1(ds)} m como máximo. Si hay refuerzo, haz coincidir el soporte con el marco.`,tools:['perfil U 15×25','varilla M4'],k:'sop'},
+ {t:'Tramos verticales',d:'En vertical, soportes cada 3 m como máximo con angular de 30×30×3 mm; si apoya en pared, que el anclaje coincida con un marco de refuerzo.',tools:['angular 30×30×3'],k:'vert'}];
+ const hh=Math.min(side/1000*0.6,0.6)+.2;const bb=[-.3,-.6,Lm+.3,hh+.9];
+ const draw=(s,u)=>{const f=fit(bb,{x:20,y:20,w:760,h:460});let o=DEFS;const v=ease(u);
+  o+=ln(f,[-.3,hh+.7],[Lm+.3,hh+.7],'stroke="var(--ink)" stroke-width="3"')+tx(f,[Lm/2,hh+.78],'forjado',LABM);
+  o+=pg(f,[[0,0],[Lm,0],[Lm,hh],[0,hh]],FOIL);
+  if(dr>0){const n=nref;for(let i=1;i<=n;i++){const x=i*dr/1000;if(x>=Lm)break;const vi=s==0?ph(u,(i-1)/n,i/n):1;if(!vi)continue;o+=pg(f,[[x-.02,-.03],[x+.02,-.03],[x+.02,hh+.03],[x-.02,hh+.03]],`fill="#4b5058" opacity="${vi}"`);
+    if(s>=1&&ret){o+=`<circle cx="${f.X(x)}" cy="${f.Y(hh/2)}" r="4" fill="var(--red)" opacity="${s==1?v:1}"/>`}}
+   if(n>0)o+=dim(f,[0,-.05],[dr/1000,-.05],`${dr} mm`,-22)}
+  if(s>=2){for(let i=0;i<nsop;i++){const x=Math.min(i*ds,Lm);const vi=s==2?ph(u,i/nsop,(i+1)/nsop):1;if(!vi)continue;
+    o+=ln(f,[x-.08,-.04],[x+.08,-.04],`stroke="var(--blue)" stroke-width="5" opacity="${vi}"`)+ln(f,[x-.07,-.04],[x-.07,hh+.7],`stroke="var(--blue)" stroke-width="1.5" opacity="${vi}"`)+ln(f,[x+.07,-.04],[x+.07,hh+.7],`stroke="var(--blue)" stroke-width="1.5" opacity="${vi}"`)}
+   if(nsop>1)o+=dim(f,[0,-.3],[Math.min(ds,Lm),-.3],`≤ ${f1(ds)} m`,-18,'var(--blue)')}
+  if(s==3)o+=tx(f,[Lm/2,-.45],'vertical: soportes cada 3 m máx., angular 30×30×3',`${LAB} font-weight="600"`);
+  o+=tx(f,[Lm/2,hh+.12],`tramo de ${f1(Lm)} m · lado ${side} mm`,`${LAB} paint-order="stroke" stroke="var(--bg)" stroke-width="4"`);
+  return o};
+ const res=`<h3>Resultado</h3><div class="big">${dr>0?dr+' <small>mm entre refuerzos</small>':dr==0?'Sin <small>refuerzo</small>':'No <small>apto (&gt; 800 Pa)</small>'}</div>
+ <div class="kv"><span>Marcos en ${f1(Lm)} m</span><b>${nref}</b></div>
+ <div class="kv"><span>Distancia máx. entre soportes</span><b>${f1(ds)} m</b></div>
+ <div class="kv"><span>Soportes en ${f1(Lm)} m</span><b>${nsop}</b></div>
+ <div class="kv"><span>Fijación</span><b>${ret?'sándwich M6 + pletina':'marco ajustado'}</b></div>
+ <p class="note">Presión máxima del sistema: 800 Pa. Si el perímetro interior es menor de 2 m y no lleva refuerzos, puede haber hasta dos uniones transversales entre soportes.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 8. TAPAS Y TABICAS (método URSA AIR adaptado a CLIMAVER) ---------- */
+const SQ=Math.SQRT2,SOL=6,GAP=5; // Final medida: 2 cm media madera + 4 cm solapa; corta 5 cm por fuera de la línea de apoyo
+function plateOf(p){const pl=String(p.placa||'3000x1190').split('x').map(v=>+v/10);const esp=pl[1]>=121?40:25;return{PL:pl[0],L:pl[1],esp,inc:esp==40?4:2,name:`${(pl[0]/100).toLocaleString('es-ES',{minimumFractionDigits:2})} × ${(pl[1]/100).toLocaleString('es-ES',{minimumFractionDigits:2})} m · ${esp} mm`}}
+function area2(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
+function clipL(p,d,B){let t0=-1e9,t1=1e9;for(const k of[0,1]){const lo=B[k],hi=B[k+2];if(Math.abs(d[k])<1e-9){if(p[k]<lo||p[k]>hi)return null}else{let a=(lo-p[k])/d[k],b=(hi-p[k])/d[k];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}}if(t0>t1)return null;return[[p[0]+d[0]*t0,p[1]+d[1]*t0],[p[0]+d[0]*t1,p[1]+d[1]*t1]]}
+function wallFrom(poly,idx,w){const ccw=area2(poly)>0;const pts=idx.map(i=>poly[i]);const segs=[],corners=[];
+ for(let i=0;i<pts.length-1;i++)segs.push(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]));
+ for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);corners.push((cr>0)==ccw?'out':'in')}
+ const adj=segs.map((s,i)=>s-0.5*((corners[i-1]=='in'?1:0)+(corners[i]=='in'?1:0)));
+ const nout=corners.filter(c=>c=='out').length,sol=w.sol?5:0;
+ return{...w,pts,segs,adj,corners,nout,sol,total:adj.reduce((a,b)=>a+b,0)+nout+sol}}
+const LETTERS='abcdefgh';
+
+/* definiciones de tapa: coordenadas en la placa, x desde el borde izquierdo (final de panel), y desde el canto hembra */
+const TAPAS={
+ curva90(p,P){const A=+p.A,W=A+P.inc;const yo=W*SQ-W+10,xo=2*W+10-W*SQ;
+  const poly=[[0,0],[W,0],[W,10],[W+10,20],[W+20,20],[W+20,20+W],[xo,20+W],[0,yo]];
+  return{poly,outlets:[[4,5]],
+   traces:[{t:'Trazar ancho y 20 cm',d:`Paralela al borde izquierdo a ancho + ${P.inc} = ${f1(W)} cm. Paralela al canto hembra a 20 cm, sea cual sea el ancho.`,lines:[{p:[W,0],d:[0,1]},{p:[0,20],d:[1,0]}],dims:[[[0,0],[W,0],`${f1(W)}`,-20],[[W+3,0],[W+3,20],'20',-26]]},
+    {t:'Segunda y cuarta línea',d:`Paralela a la de 20 cm a otros ${f1(W)} cm (ancho de salida) y paralela a la primera a 20 cm.`,lines:[{p:[0,20+W],d:[1,0]},{p:[W+20,0],d:[0,1]}],dims:[[[W+20,20],[W+20,20+W],`${f1(W)}`,-24],[[W,20+W],[W+20,20+W],'20',22]]},
+    {t:'Recta a 45° desde el centro',d:'El centro es el cruce de las dos primeras líneas. Marca 10 cm a su derecha y 10 cm hacia abajo y únelas: sale la recta de 45° del lado interior.',lines:[{a:[W,10],b:[W+10,20]}],pts:[[W,20],[W+10,20],[W,10]],dims:[[[W,20],[W+10,20],'10',16],[[W,10],[W,20],'10',16]]},
+    {t:'Paralela exterior',d:`Paralela a la recta de 45° a ${f1(W)} cm hacia fuera: es el lado exterior de la curva. Ya está dibujada la tapa.`,lines:[{p:[0,yo],d:[1,1]}]}],
+   walls:[{n:1,name:'Tabica interior',idx:[1,2,3,4],ends:['hembra','macho']},{n:2,name:'Tabica exterior',idx:[0,7,6,5],ends:['hembra','macho']}]}},
+ curva45(p,P){const A=+p.A,W=A+P.inc;const yo=W*SQ-W+10;const Q=[W+10-W/SQ,20+W/SQ];
+  const poly=[[0,0],[W,0],[W,10],[W+10,20],Q,[0,yo]];
+  return{poly,outlets:[[3,4]],
+   traces:[{t:'Trazar ancho y 20 cm',d:`Paralela al borde izquierdo a ancho + ${P.inc} = ${f1(W)} cm y paralela al canto hembra a 20 cm que la cruce.`,lines:[{p:[W,0],d:[0,1]},{p:[0,20],d:[1,0]}],dims:[[[0,0],[W,0],`${f1(W)}`,-20],[[W+3,0],[W+3,20],'20',-26]]},
+    {t:'Recta a 45°',d:'Desde el centro (cruce de las dos líneas) marca 10 cm a la derecha y 10 cm hacia abajo; únelas.',lines:[{a:[W,10],b:[W+10,20]}],pts:[[W,20],[W+10,20],[W,10]]},
+    {t:'Paralela exterior',d:`Paralela a la de 45° a ${f1(W)} cm hacia fuera.`,lines:[{p:[0,yo],d:[1,1]}]},
+    {t:'Boca de salida a 90°',d:'Desde el final de la recta de 45° traza una línea a 90° de ella hasta la paralela exterior: es la boca de salida.',lines:[{a:[W+10,20],b:Q}]}],
+   walls:[{n:1,name:'Tabica interior',idx:[1,2,3],ends:['hembra','macho']},{n:2,name:'Tabica exterior',idx:[0,5,4],ends:['hembra','macho']}]}},
+ deriv(p,P){const WA=+p.A+P.inc,WB=+p.B+P.inc,WC=+p.C+P.inc;const xE=WA+20,xJ=WA+10+WB-WB*SQ,yI=WC-WA+10+WB*SQ,yT=yI+20;
+  const poly=[[0,0],[WA,0],[WA,10],[WA+10,20],[xE,20],[xE,20+WB],[xJ,20+WB],[WC,yI],[WC,yT],[0,yT]];
+  const forz=p.modo=='forz',xf=(+p.pct/100)*WA,F=[xf,yI-(WC-xf)];
+  const warn=WC>=xJ?'El recto C es muy ancho para este ramal: revisa las medidas.':'';
+  return{poly,outlets:[[4,5],[8,9]],warn,
+   traces:[{t:'Ancho de entrada y 20 cm',d:`Paralela al borde izquierdo a ancho A + ${P.inc} = ${f1(WA)} cm y paralela al canto hembra a 20 cm.`,lines:[{p:[WA,0],d:[0,1]},{p:[0,20],d:[1,0]}],dims:[[[0,0],[WA,0],`A+${P.inc} = ${f1(WA)}`,-20]]},
+    {t:'Ramal B',d:`Paralela a la de 20 cm a ancho B + ${P.inc} = ${f1(WB)} cm y paralela a la primera a 20 cm.`,lines:[{p:[0,20+WB],d:[1,0]},{p:[xE,0],d:[0,1]}],dims:[[[xE,20],[xE,20+WB],`${f1(WB)}`,-24]]},
+    {t:'Rectas a 45°',d:`Desde el centro marca 10 cm a la derecha y 10 hacia abajo y únelas. Traza la paralela a ${f1(WB)} cm hacia fuera.`,lines:[{a:[WA,10],b:[WA+10,20]},{p:[xJ,20+WB],d:[-1,1]}],pts:[[WA,20]]},
+    {t:'Recto C',d:`Paralela al borde izquierdo a ancho C + ${P.inc} = ${f1(WC)} cm hasta cruzar la diagonal; desde el cruce sigue al menos 20 cm y cierra la boca.`,lines:[{p:[WC,0],d:[0,1]},{p:[0,yT],d:[1,0]}],dims:[[[0,yT],[WC,yT],`C+${P.inc} = ${f1(WC)}`,18],[[WC,yI],[WC,yT],'≥ 20',-24]]}].concat(forz?[{t:'Ranura de caudal forzado',d:`Caudal que sigue recto: ${p.pct} % → ${p.pct} % × ${f1(WA)} = ${f1(xf)} cm desde el borde izquierdo. Prolonga la diagonal del ramal hasta esa línea y traza una paralela a 1 cm: la ranura donde entra la tabica que reparte el aire.`,lines:[{p:[xf,0],d:[0,1]},{a:[WC,yI],b:F}],dims:[[[0,4],[xf,4],`${f1(xf)}`,-14]]}]:[]),
+   walls:[{n:1,name:'Tabica recta',idx:[0,9],ends:['hembra','macho']},{n:2,name:'Tabica divisoria',idx:[8,7,6],ends:['macho','recta'],ext:forz?Math.hypot(WC-F[0],yI-F[1]):0},{n:3,name:'Tabica interior',idx:[1,2,3,4],ends:['hembra','macho']},{n:4,name:'Tabica del ramal',idx:[6,5],ends:['solape','macho'],sol:1,later:1}],
+   slot:forz?[[WC,yI],F]:null}},
+ pantalon(p,P){const WA=+p.A+P.inc,WB=+p.B+P.inc,WC=+p.C+P.inc;
+  const L2_=[20,10],L3=[10,20],L4=[0,20],L5=[0,20+WC],LJ=[10+WC*(SQ-1),20+WC];
+  const R2=[20+WA,10],R3=[30+WA,20],R4=[40+WA,20],R5=[40+WA,20+WB],RJ=[WA+30+WB*(1-SQ),20+WB];
+  const ax=(WA+10-WB*SQ+30+WC*SQ)/2,ay=(30+WC*SQ-(WA+10-WB*SQ))/2;const AP=[ax,ay];
+  const poly=[[20,0],[20+WA,0],R2,R3,R4,R5,RJ,AP,LJ,L5,L4,L3,L2_];
+  const warn=ay<4||ay>Math.min(LJ[1],RJ[1])?'Con estas medidas las diagonales no se cruzan bien: las salidas son muy pequeñas o muy grandes para la entrada.':'';
+  return{poly,outlets:[[4,5],[9,10]],warn,
+   traces:[{t:'Tres verticales y 20 cm',d:`Paralelas al borde izquierdo a 20 cm, a ancho A + ${P.inc} = ${f1(WA)} cm más y a otros 20 cm. Paralela al canto hembra a 20 cm.`,lines:[{p:[20,0],d:[0,1]},{p:[20+WA,0],d:[0,1]},{p:[40+WA,0],d:[0,1]},{p:[0,20],d:[1,0]}],dims:[[[20,0],[20+WA,0],`${f1(WA)}`,-20],[[0,0],[20,0],'20',-20],[[20+WA,0],[40+WA,0],'20',-20]]},
+    {t:'Salidas C y B',d:`A la izquierda, paralela a la de 20 cm a ancho C + ${P.inc} = ${f1(WC)}; a la derecha, a ancho B + ${P.inc} = ${f1(WB)}.`,lines:[{a:[0,20+WC],b:[20,20+WC]},{a:[20+WA,20+WB],b:[40+WA,20+WB]}],dims:[[[0,20],[0,20+WC],`${f1(WC)}`,22],[[40+WA,20],[40+WA,20+WB],`${f1(WB)}`,-22]]},
+    {t:'Rectas a 45°',d:'Los centros son los cruces de la entrada con las salidas. Desde cada centro marca 10 cm hacia la salida y 10 cm hacia abajo y únelas.',lines:[{a:L2_,b:L3},{a:R2,b:R3}],pts:[[20,20],[20+WA,20]]},
+    {t:'Paralelas exteriores',d:`Paralelas a las de 45° a ${f1(WC)} cm (izquierda) y ${f1(WB)} cm (derecha). Se cruzan en el centro y cierran la tapa.`,lines:[{a:LJ,b:AP},{a:RJ,b:AP}]}],
+   walls:[{n:1,name:'Tabica interior izq.',idx:[0,12,11,10],ends:['hembra','macho']},{n:2,name:'Tabica interior dcha.',idx:[1,2,3,4],ends:['hembra','macho']},{n:3,name:'Tabica exterior izq.',idx:[9,8,7],ends:['macho','recta']},{n:4,name:'Tabica exterior dcha.',idx:[7,6,5],ends:['solape','macho'],sol:1}]}},
+ red1(p,P){const WA=+p.A+P.inc,WB=+p.B+P.inc,T=+p.T;
+  const poly=[[0,0],[WA,0],[WA,10],[WB,10+T],[WB,20+T],[0,20+T]];
+  return{poly,outlets:[[4,5]],
+   traces:[{t:'Anchos de entrada y salida',d:`Paralelas al borde izquierdo a ancho A + ${P.inc} = ${f1(WA)} y ancho B + ${P.inc} = ${f1(WB)} cm.`,lines:[{p:[WA,0],d:[0,1]},{p:[WB,0],d:[0,1]}],dims:[[[0,0],[WA,0],`${f1(WA)}`,-20]]},
+    {t:'Cuellos y transición',d:`Paralela al canto hembra a 10 cm (cuello). Otra a ${f1(T)} cm más que cruce el ancho B, y otra a 10 cm o más para el cuello de salida.`,lines:[{p:[0,10],d:[1,0]},{p:[0,10+T],d:[1,0]},{p:[0,20+T],d:[1,0]}],dims:[[[WA+4,0],[WA+4,10],'10',-22],[[WA+4,10],[WA+4,10+T],`${f1(T)}`,-22],[[WA+4,10+T],[WA+4,20+T],'10',-22]]},
+    {t:'Unir',d:'Une el cruce del cuello de entrada con el del ancho B: ya tienes la tapa.',lines:[{a:[WA,10],b:[WB,10+T]}]}],
+   walls:[{n:1,name:'Tabica recta',idx:[0,5],ends:['hembra','macho']},{n:2,name:'Tabica de la reducción',idx:[1,2,3,4],ends:['hembra','macho']}]}},
+ red2(p,P){const WA=+p.A+P.inc,WB=+p.B+P.inc,T=+p.T,ax=WA/2;
+  const poly=[[0,0],[WA,0],[WA,10],[ax+WB/2,10+T],[ax+WB/2,20+T],[ax-WB/2,20+T],[ax-WB/2,10+T],[0,10]];
+  return{poly,outlets:[[4,5]],
+   traces:[{t:'Ancho de entrada y eje',d:`Paralela al borde izquierdo a ancho A + ${P.inc} = ${f1(WA)} cm y otra a la mitad (${f1(ax)} cm): el eje de la pieza.`,lines:[{p:[WA,0],d:[0,1]},{p:[ax,0],d:[0,1]}],dims:[[[0,0],[WA,0],`${f1(WA)}`,-20]]},
+    {t:'Ancho de salida',d:`A cada lado del eje, paralela a la mitad del ancho B + 1 cm (${f1(WB/2)} cm).`,lines:[{p:[ax-WB/2,0],d:[0,1]},{p:[ax+WB/2,0],d:[0,1]}]},
+    {t:'Cuellos y transición',d:`Paralelas al canto hembra a 10 cm, a ${f1(T)} cm más y a otros 10 cm (largo total ${f1(20+T)} cm).`,lines:[{p:[0,10],d:[1,0]},{p:[0,10+T],d:[1,0]},{p:[0,20+T],d:[1,0]}]},
+    {t:'Unir',d:'Une los cruces de los cuellos a cada lado: ya tienes la tapa.',lines:[{a:[WA,10],b:[ax+WB/2,10+T]},{a:[0,10],b:[ax-WB/2,10+T]}]}],
+   walls:[{n:1,name:'Tabica izquierda',idx:[5,6,7,0],ends:['macho','hembra']},{n:2,name:'Tabica derecha',idx:[1,2,3,4],ends:['hembra','macho']}]}}
+};
+
+function tapaBuild(kind,p){
+ const P=plateOf(p),H=+p.H,TAB=H+2*SOL;const D=TAPAS[kind](p,P);const poly=D.poly;
+ const walls=D.walls.map(w=>wallFrom(poly,w.idx,w));
+ const bbP=bbox(poly);const Xv=Math.min(P.PL,Math.max(bbP[2]+25,70));const B=[0,0,Xv,P.L];
+ const fitsPl=bbP[3]<=P.L;
+ const S=[];
+ S.push({t:'Colocar la placa',d:`Placa de ${P.name}, cara interior hacia arriba. Gírala para tener el canto hembra hacia ti: la boca de entrada del aire de la tapa aprovecha esa hembra. Empieza en la esquina inferior izquierda; el borde izquierdo es el «final de panel».`,tools:['placa','metro','rotulador'],k:'place'});
+ D.traces.forEach((t,i)=>S.push({t:t.t,d:t.d,tools:['regla','rotulador'],k:'tr',ti:i}));
+ S.push({t:'Cortar la tapa',d:'Corta la tapa con el cuchillo siguiendo el trazo.',tools:['cuchillo'],k:'cut'});
+ S.push({t:'Macho en las salidas',d:`La tapa ya tiene la hembra en la entrada (canto de la placa). Haz el macho en ${D.outlets.length>1?'cada boca':'la boca'} de salida con la herramienta macho-hembra: el aire entra por la hembra y sale por el macho.`,tools:['herramienta macho-hembra'],k:'macho'});
+ S.push({t:'Segunda tapa',d:'Calca la primera sobre la placa enfrentando caras interiores (verás el aluminio exterior de la tapa ya cortada). Haz coincidir sus machos y hembras con los de la placa, traza con la punta del cuchillo y córtala.',tools:['cuchillo'],k:'copy'});
+ walls.forEach((w,i)=>S.push({t:`Tabica ${w.n}: ${w.name.toLowerCase()}`,d:wallText(w,H,TAB),tools:['Final (2 sentidos)','cuchillo',...(w.ends.includes('macho')||w.ends.includes('hembra')?['herramienta macho-hembra']:[])],k:'wall',wi:i}));
+ S.push({t:'Montar',d:'Presenta las dos tapas y cierra con las tabicas en el orden de los números. Dobla los solapes de las tabicas sobre las tapas y grápalos.',tools:['grapadora'],k:'mount'});
+ S.push({t:'Encintar',d:'Encinta todas las juntas y tapa con cinta los agujeros pequeños que quedan en las esquinas entrantes.',tools:['cinta aluminio','espátula'],k:'tape'});
+ const id=k=>S.findIndex(x=>x.k==k);
+ const edgeOf=(i,j)=>[poly[i],poly[j]];
+ const draw=(s,u)=>{const st=S[s],kd=st.k;let o=DEFS;const v=ease(u);
+  const iCut=id('cut'),iCopy=id('copy');
+  const INNER='fill="var(--inner)" stroke="var(--ink)" stroke-width="1.2"';
+  if(s<=iCopy||kd=='wall'){
+   const copy=kd=='copy';const off2=bbP[2]+14;
+   const top=kd=='wall'?{x:20,y:18,w:760,h:250}:{x:20,y:20,w:760,h:460};
+   const vb=copy?[-14,-22,Math.min(off2+bbP[2]+14,Math.max(Xv,off2+bbP[2]+14)),P.L+18]:kd=='wall'?[bbP[0]-16,bbP[1]-16,bbP[2]+16,bbP[3]+16]:[-14,-22,Xv+10,P.L+18];
+   const f=fit(vb,top);
+   if(kd!='wall'){
+    const fade=s>=iCut?(s==iCut?.15+.85*(1-v):.15):1;
+    o+=pg(f,[[0,0],[Xv,0],[Xv,P.L],[0,P.L]],INNER+` opacity="${kd=='place'?ease(ph(u,0,.4)):Math.max(.25,fade)}"`);
+    o+=ln(f,[0,0],[Xv,0],'stroke="var(--blue)" stroke-width="5"')+ln(f,[0,P.L],[Xv,P.L],'stroke="var(--wool)" stroke-width="5"')+ln(f,[0,0],[0,P.L],'stroke="var(--red)" stroke-width="4"');
+    o+=tx(f,[2,-9],'CANTO HEMBRA · entrada del aire',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="start"`)+tx(f,[2,P.L+5],'canto macho',`font-size="13" font-weight="700" fill="var(--woold)" text-anchor="start"`);
+    if(kd=='place')o+=tx(f,[4,P.L*.5],'← final de panel (borde izquierdo)',`font-size="13" font-weight="700" fill="#ff8a8d" text-anchor="start" opacity="${ease(ph(u,.5,1))}"`);
+   }
+   // trazos
+   if(s<iCut&&kd!='place'){D.traces.forEach((t,ti)=>{if(ti>st.ti)return;const cur=ti==st.ti,w=cur?v:1;
+     t.lines.forEach(L=>{let seg=L.a?[L.a,L.b]:clipL(L.p,L.d,B);if(!seg)return;o+=ln(f,seg[0],L2(seg[0],seg[1],w),`stroke="${cur?'var(--red)':'#e9ecef'}" stroke-width="${cur?2.4:1.3}" stroke-dasharray="${L.a?'0':'6 4'}" opacity="${cur?1:.8}"`)});
+     if(cur){(t.pts||[]).forEach(q=>o+=`<circle cx="${f.X(q[0])}" cy="${f.Y(q[1])}" r="5" fill="var(--wool)"/>`);(t.dims||[]).forEach(dm=>o+=dim(f,dm[0],dm[1],dm[2],dm[3],'#ffd76a'))}})}
+   if(s>=iCut||kd=='wall'){const cv=kd=='cut'?v:1;o+=pg(f,poly,`fill="var(--inner)" stroke="var(--red)" stroke-width="${kd=='wall'?1.5:2.5}" opacity="${kd=='wall'?1:.4+.6*cv}"`);
+    if(kd=='cut'){const n=poly.length,pos=v*n,i=Math.floor(pos)%n;const q=L2(poly[i],poly[(i+1)%n],pos%1);if(u<1)o+=sentW(f,poly[i],poly[(i+1)%n],'',-16)+tool(f.X(q[0]),f.Y(q[1]),'k')}
+    // entrada hembra
+    o+=ln(f,poly[0][1]==0?poly[0]:poly[0],poly[1],'stroke="var(--blue)" stroke-width="5"');
+    if(s>=id('macho')){D.outlets.forEach(([i,j])=>{const mv=kd=='macho'?v:1;const a=poly[i],b=poly[j];o+=ln(f,a,L2(a,b,mv),'stroke="var(--wool)" stroke-width="6"');if(kd=='macho'&&u<1){const q=L2(a,b,mv);o+=tool(f.X(q[0]),f.Y(q[1]),'g')}})}
+    if(kd!='wall'){o+=tx(f,L2(poly[0],poly[1],.5).map((c,i)=>i?c+5:c),'hembra',`font-size="13" font-weight="700" fill="#9fc3ff" text-anchor="middle"`);
+     if(s>=id('macho'))D.outlets.forEach(([i,j])=>{const m=L2(poly[i],poly[j],.5);o+=tx(f,[m[0]+(poly[i][0]==poly[j][0]?6:0),m[1]+(poly[i][0]==poly[j][0]?0:5)],'macho',`font-size="13" font-weight="700" fill="var(--wool)" text-anchor="${poly[i][0]==poly[j][0]?'start':'middle'}"`)})}
+    if(D.slot)o+=ln(f,D.slot[0],D.slot[1],'stroke="var(--wool)" stroke-width="4" stroke-dasharray="3 3"');
+    if(copy){const mir=poly.map(q=>[off2+bbP[2]-q[0],q[1]]);o+=pg(f,mir,`fill="var(--inner)" stroke="#e9ecef" stroke-width="1.5" stroke-dasharray="5 4" opacity="${v}"`)+tx(f,[off2+bbP[2]/2,bbP[3]+6],'2ª tapa (calcada en espejo)',`font-size="13" fill="#e9ecef" text-anchor="middle" opacity="${v}"`)}
+   }
+   if(kd=='wall'){const w=walls[st.wi];
+    // resaltar tramos en la tapa
+    for(let i=0;i<w.pts.length-1;i++){o+=ln(f,w.pts[i],w.pts[i+1],`stroke="${WCOL[w.n%WCOL.length]}" stroke-width="7" stroke-linecap="round"`);const m=L2(w.pts[i],w.pts[i+1],.5);o+=tx(f,m,LETTERS[i],`font-size="15" font-weight="700" fill="#fff" text-anchor="middle" paint-order="stroke" stroke="#000" stroke-width="3"`)}
+    w.corners.forEach((c,i)=>{const q=w.pts[i+1];o+=`<circle cx="${f.X(q[0])}" cy="${f.Y(q[1])}" r="6" fill="${c=='out'?'var(--red)':'var(--blue)'}" stroke="#fff"/>`});
+    o+=wallStrip(w,H,TAB,u,{x:20,y:285,w:760,h:200});
+   }
+  } else {
+   // montaje / cinta
+   const f=fit([bbP[0]-14,bbP[1]-14,bbP[2]+14,bbP[3]+14],{x:20,y:20,w:760,h:460});
+   o+=pg(f,poly,FOIL);
+   walls.forEach((w,i)=>{const wv=kd=='mount'?ph(u,i/walls.length,(i+1)/walls.length):1;if(!wv)return;
+    for(let k=0;k<w.pts.length-1;k++)o+=ln(f,w.pts[k],w.pts[k+1],`stroke="${WCOL[w.n%WCOL.length]}" stroke-width="${(2.5*f.k+4).toFixed(1)}" stroke-linecap="round" opacity="${wv}"`);
+    const m=L2(w.pts[0],w.pts[1],.5);o+=`<circle cx="${f.X(m[0])}" cy="${f.Y(m[1])}" r="13" fill="var(--ink)" opacity="${wv}"/>`+T(f.X(m[0]),f.Y(m[1])+5,String(w.n),`font-size="15" font-weight="700" fill="var(--bg)" text-anchor="middle" opacity="${wv}"`)});
+   o+=ln(f,poly[0],poly[1],'stroke="var(--blue)" stroke-width="5"');D.outlets.forEach(([i,j])=>o+=ln(f,poly[i],poly[j],'stroke="var(--wool)" stroke-width="5"'));
+   if(D.slot)o+=ln(f,D.slot[0],D.slot[1],`stroke="${WCOL[2]}" stroke-width="${(2.5*f.k+4).toFixed(1)}"`);
+   if(kd=='tape'){const n=poly.length,pos=v*n;for(let i=0;i<n;i++){const t=cl(pos-i,0,1);if(t>0)o+=ln(f,poly[i],L2(poly[i],poly[(i+1)%n],t),`${TAPE} stroke-width="${(6.3*f.k).toFixed(1)}"`)}}
+   o+=tx(f,[(bbP[0]+bbP[2])/2,bbP[1]-8],'Planta de la figura montada · números = orden de montaje',LABM);
+  }
+  return o};
+ const tabTot=walls.reduce((a,w)=>a+w.total+(w.ext||0),0);
+ const res=`<h3>Resultado</h3><div class="big">${f1(bbP[2]-bbP[0])} × ${f1(bbP[3]-bbP[1])} <small>cm por tapa</small></div>
+ <div class="kv"><span>Placa</span><b>${P.name}</b></div>
+ <div class="kv"><span>Tapas</span><b>2 (macho en ${D.outlets.length} salida${D.outlets.length>1?'s':''})</b></div>
+ <div class="kv"><span>Ancho de tira de tabica</span><b>${f1(H)} + 12 = ${f1(TAB)} cm</b></div>
+ <div class="kv"><span>Líneas de apoyo de la Final</span><b>a 11 cm de cada borde</b></div>
+ ${walls.map(w=>`<div class="kv"><span>Tabica ${w.n} · ${esc(w.name)}</span><b>${f1(w.total+(w.ext||0))} cm${w.later?' (medir)':''}</b></div>`).join('')}
+ <div class="kv"><span>Tira de tabica total</span><b>${f1(tabTot)} cm</b></div>
+ ${fitsPl?'':`<div class="alert">La tapa mide ${f1(bbP[3])} cm de alto y la placa ${f1(P.L)}: no cabe a lo ancho.</div>`}
+ ${D.warn?`<div class="alert">${D.warn}</div>`:''}
+ <p class="note">Método de tapas y tabicas de URSA AIR adaptado a las herramientas CLIMAVER: tapa a ancho + ${P.inc} cm (como la pieza recta del conducto a 4 piezas); tabica a alto + 12 cm, medido con tu herramienta Final (2 cm de media madera + 4 cm de solapa = 6 cm por lado). Con la regla sobre la pieza corta a 5 cm de la regla; girada 180°, a 1 cm.${P.esp==40?' Con placa de 40 mm la tabla no da datos: comprueba el ancho de tabica y las ranuras de esquina.':''}</p>`;
+ return{steps:S,draw,res}}
+const WCOL=['#2fa36b','#e0752d','#7a5cd6','#d13f8a','#2b9bc7'];
+function wallText(w,H,TAB){const parts=w.adj.map((a,i)=>{const c=[];if(w.corners[i-1]=='in')c.push('−0,5');if(w.corners[i]=='in')c.push('−0,5');return `${LETTERS[i]} = ${f1(w.segs[i])}${c.length?' '+c.join(' ')+' = '+f1(a):''}`}).join('; ');
+ const nin=w.corners.filter(c=>c=='in').length;
+ return `Tira de ${f1(TAB)} cm de ancho (alto ${f1(H)} + 6 + 6). Marca una línea a 11 cm de cada borde; en cada una, regla por dentro y Final por fuera, en sentidos contrarios: corta a 5 cm de la regla y deja 2 cm de media madera + 4 cm de solapa. Mide los lados de la tapa y trasládalos: ${parts}.`+
+ (w.nout?` En cada esquina saliente (punto rojo) deja una ranura de 1 cm: corta la lana sin tocar el aluminio exterior y saca el centímetro para que la tabica doble hacia dentro.`:'')+
+ (nin?` En cada esquina entrante (punto azul) corta la lana hasta el aluminio y rasga los solapes con el cuchillo para que doble hacia fuera.`:'')+
+ (w.sol?' Deja 5 cm de solape de aluminio en el extremo para sellar con la tabica vecina; mídela con las demás ya montadas.':'')+
+ (w.ext?` Caudal forzado: añade ${f1(w.ext)} cm que entran por la ranura de la tapa.`:'')+
+ ` Extremos: ${w.ends.map(e=>e=='solape'?'solape 5 cm':e).join(' / ')}. Largo total ${f1(w.total+(w.ext||0))} cm.`}
+function wallStrip(w,H,TAB,u,box){const tot=w.total+(w.ext||0);const f=fit([-8,-TAB*.75,tot+8,TAB+TAB*.95],box);let o='';
+ const v1=ease(ph(u,0,.35)),v2=ease(ph(u,.3,.75)),v3=ease(ph(u,.7,1));
+ o+=pg(f,[[0,0],[tot,0],[tot,TAB],[0,TAB]],'fill="var(--inner)" stroke="var(--ink)" stroke-width="1.2"');
+ [SOL,SOL+H].forEach((y,i)=>o+=ln(f,[0,y],[tot*ease(ph(u,i*.15,.2+i*.15)),y],'stroke="var(--blue)" stroke-width="3"'));
+ o+=tx(f,[-3,SOL+H/2],`alto ${f1(H)}`,`font-size="12" fill="var(--mut)" text-anchor="end"`);
+ let x=0;const marks=[];
+ w.adj.forEach((a,i)=>{const x0=x;x+=a;marks.push([x0,x,i]);if(w.corners[i]=='out'){x+=1}});
+ marks.forEach(([x0,x1,i])=>{if(v2>i/marks.length){o+=tx(f,[(x0+x1)/2,TAB+3+(i%2)*TAB*.28],`${LETTERS[i]} ${f1(x1-x0)}`,`font-size="13" font-weight="700" fill="${WCOL[w.n%WCOL.length]}" text-anchor="middle"`);o+=ln(f,[x1,0],[x1,TAB],'stroke="#e9ecef" stroke-width="1.2" stroke-dasharray="4 3"')}
+  if(w.corners[i]=='out'&&v3)o+=pg(f,[[x1,SOL*.0],[x1+1,0],[x1+1,TAB],[x1,TAB]],`fill="var(--red)" opacity="${v3}"`)+tx(f,[x1+.5,-4],'1 cm',`font-size="12" font-weight="700" fill="var(--red)" text-anchor="middle" opacity="${v3}"`);
+  if(w.corners[i]=='in'&&v3)o+=ln(f,[x1,0],[x1,TAB],`stroke="var(--blue)" stroke-width="3" opacity="${v3}"`)});
+ if(w.sol)o+=pg(f,[[x,0],[x+5,0],[x+5,TAB],[x,TAB]],`fill="url(#guide)" stroke="var(--ink)" opacity="${v3||.3}"`)+tx(f,[x+2.5,-4],'solape 5',`font-size="12" fill="var(--mut)" text-anchor="middle"`);
+ if(w.ext)o+=pg(f,[[tot-w.ext,0],[tot,0],[tot,TAB],[tot-w.ext,TAB]],`fill="${WCOL[2]}" opacity=".3"`)+tx(f,[tot-w.ext/2,-4],'ranura',`font-size="12" fill="var(--mut)" text-anchor="middle"`);
+ const eL=w.ends[0],eR=w.ends[1];const ec=e=>e=='macho'?'var(--wool)':e=='hembra'?'var(--blue)':'var(--mut)';
+ o+=ln(f,[0,0],[0,TAB],`stroke="${ec(eL)}" stroke-width="5"`)+ln(f,[tot,0],[tot,TAB],`stroke="${ec(eR)}" stroke-width="5"`);
+ o+=tx(f,[-1,-TAB*.3],eL,`font-size="13" font-weight="700" fill="${ec(eL)}" text-anchor="end"`)+tx(f,[tot+1,-TAB*.3],eR=='solape'?'solape':eR,`font-size="13" font-weight="700" fill="${ec(eR)}" text-anchor="start"`);
+ o+=tx(f,[tot/2,-TAB*.65],`tabica ${w.n} · largo ${f1(tot)} cm × ancho ${f1(TAB)} cm`,`font-size="13" fill="var(--mut)" text-anchor="middle"`);
+ o+=dim(f,[tot+1,0],[tot+1,TAB],`${f1(TAB)}`,22);
+ return o}
+
+/* tabica suelta y tapón */
+function tabicaBuild(p,tapon){
+ const P=plateOf(p),H=+p.H,TAB=H+2*SOL,Wd=tapon?+p.W:0,TW=Wd+2*SOL;const L=P.L;
+ const S=[{t:'Colocar la placa',d:`Placa de ${P.name}, cara interior hacia arriba y canto macho hacia ti. La tabica se saca a lo ancho de la placa: un extremo queda con el macho y el otro con la hembra.`,tools:['placa'],k:'place'},
+ {t:'Marcar',d:`Tira de ${f1(TAB)} cm (alto ${f1(H)} + 12). Marca dos líneas a 11 cm de cada borde de la tira (separadas ${f1(H-10)} cm). En cada línea la guía recta (la Regla Escuadra usada como regla, o un listón: aquí vale cualquiera de las dos) va encima de la parte de dentro, con el canto en la línea, y la Final por fuera pegada a ella (mango hacia ti, empujando hacia delante): el escalón queda 5 cm más allá de la regla, a 6 cm del borde, y el alto interior sale exacto. Comprobación: 6 (solapa) + ${f1(H)} (interior) + 6 (solapa) = ${f1(TAB)} cm.`,tools:['metro','rotulador'],k:'mark'},
+ {t:'Final: lado derecho (empuja hacia delante)',d:'Empieza por la línea de la derecha: regla a su izquierda (encima de la pieza) y la Final a su derecha, con el mango hacia ti y la etiqueta legible. Empuja hacia delante, del canto macho al hembra. Empujando así la solapa siempre sale a la derecha: escalón a 5 cm de la regla, 2 cm de media madera y 4 cm de solapa hacia el borde.',tools:['Final (azul)','regla','sentido: hacia delante, macho → hembra'],k:'a1'},
+ {t:'Final: lado izquierdo (gira la placa)',d:'Gira la placa 180° (ahora la hembra queda hacia ti) y repite en la otra línea, igual que antes: regla a la izquierda, Final a la derecha, mango hacia ti, empujando hacia delante. Visto sobre la placa sin girar, es empujar de hembra a macho, y así la solapa sale hacia el otro borde. Las dos solapas quedan por fuera y entre los dos escalones queda el alto interior.',tools:['Final (azul)','regla','sentido: gira la placa y hacia delante (hembra → macho)'],k:'a2'},
+ {t:'Separar y limpiar',d:'Repasa con el cuchillo el último corte para separar la tira. Pasa el cuchillo en horizontal lo más cerca posible del aluminio sin cortarlo, separa la solapa y saca la lana sobrante.',tools:['cuchillo'],k:'sep'}];
+ if(tapon){S.push({t:'Girar y marcar el ancho',d:`Corta la punta macho/hembra del conducto que vas a tapar (debe acabar recto). Pon la tabica en horizontal, marca dos líneas a 11 cm de cada borde (separadas ${f1(Wd-10)} cm) para un ancho interior de ${f1(Wd)} cm.`,tools:['metro'],k:'tm'});
+  S.push({t:'Final en los otros dos lados',d:'En cada línea, regla por dentro y Final por fuera, en sentidos contrarios. Corta el sobrante: queda una pieza con solapa de 6 cm en los cuatro lados.',tools:['Final (azul)','cuchillo'],k:'ta'});
+  S.push({t:'Montar el tapón',d:'Encaja el tapón en el final del conducto, dobla las solapas sobre el conducto, grapa y encinta.',tools:['grapadora','cinta aluminio'],k:'tf'})}
+ else S.push({t:'Esquinas',d:'Para doblar en una esquina saliente se saca una ranura de 1 cm de lana sin cortar el aluminio exterior; en una entrante se corta la lana hasta el aluminio, se rasgan los solapes y cada lado pierde 0,5 cm.',tools:['cuchillo'],k:'corner'});
+ const draw=(s,u)=>{const kd=S[s].k,v=ease(u);let o=DEFS;
+  const top={x:20,y:20,w:760,h:(!tapon&&kd!='corner')?165:250},bot={x:20,y:(!tapon)?205:290,w:760,h:(!tapon)?285:190};
+  if(!tapon||s<5){const Xv=TAB+14;const f=kd=='corner'?fit([-12,-22,Xv,L+18],top):fit2([-12,-22,Xv,L+18],{x:150,y:top.y,w:500,h:top.h});
+   o+=pg(f,[[0,0],[Xv,0],[Xv,L],[0,L]],`fill="var(--inner)" stroke="var(--ink)" opacity="${kd=='place'?v:s>=4?.35:1}"`);
+   o+=ln(f,[0,0],[Xv,0],'stroke="var(--wool)" stroke-width="5"')+ln(f,[0,L],[Xv,L],'stroke="var(--blue)" stroke-width="5"');
+   o+=T(f.X(2),f.Y(0)+18,'canto macho · hacia ti',`font-size="13" font-weight="700" fill="var(--woold)" text-anchor="start"`)+T(f.X(2),f.Y(L)-7,'canto hembra',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="start"`);
+   if(s>=1){const mv=s==1?v:1;[SOL+GAP,SOL+H-GAP].forEach(x=>o+=ln(f,[x,0],[x,L*mv],'stroke="#e9ecef" stroke-width="2" stroke-dasharray="5 4"'));}
+   if(s>=2){const a=s==2?v:1,xl=SOL+H-GAP;o+=pg(f,[[SOL+H,0],[TAB,0],[TAB,L*a],[SOL+H,L*a]],'fill="url(#wool)" opacity=".55"')+ln(f,[SOL+H,0],[SOL+H,L*a],'stroke="var(--blue)" stroke-width="3"');if(s==2){o+=pg(f,[[xl-4,-4],[xl,-4],[xl,L+4],[xl-4,L+4]],'fill="#c9ced4" opacity=".85" stroke="#fff"')+sentW(f,[xl+6,0],[xl+6,L],'hacia delante',34);if(u<1)o+=tool(f.X(xl+6),f.Y(L*a),'a')}}
+   if(s>=3){const a=s==3?v:1,xl=SOL+GAP;o+=pg(f,[[0,L],[SOL,L],[SOL,L-L*a],[0,L-L*a]],'fill="url(#wool)" opacity=".55"')+ln(f,[SOL,L],[SOL,L-L*a],'stroke="var(--blue)" stroke-width="3"');if(s==3){o+=pg(f,[[xl,-4],[xl+4,-4],[xl+4,L+4],[xl,L+4]],'fill="#c9ced4" opacity=".85" stroke="#fff"')+sentW(f,[xl-6,L],[xl-6,0],'placa girada',-34);if(u<1)o+=tool(f.X(xl-6),f.Y(L-L*a),'a',180)}}
+   if(s>=4){o+=pg(f,[[0,0],[TAB,0],[TAB,L],[0,L]],`fill="var(--inner)" stroke="var(--red)" stroke-width="2"`)+ln(f,[SOL,0],[SOL,L],'stroke="var(--blue)" stroke-width="3"')+ln(f,[SOL+H,0],[SOL+H,L],'stroke="var(--blue)" stroke-width="3"')}
+   // sección
+   const fs=fit([-4,-11,TAB+4,11],bot);const th=2.5;
+   const sv=s>=4?(s==4?v:1):0,cut1=s>=2,cut2=s>=3;
+   o+=pg(fs,[[SOL,0],[SOL+H,0],[SOL+H,th],[SOL,th]],'fill="url(#wool)" stroke="var(--ink)"');
+   [[0,SOL,cut1,1],[SOL+H,TAB,cut2,-1]].forEach(([a0,b0,c,dir])=>{const mm=dir>0?[b0-2,b0]:[a0,a0+2],so=dir>0?[a0,b0-2]:[a0+2,b0];
+    if(!c){o+=pg(fs,[[a0,0],[b0,0],[b0,th],[a0,th]],'fill="url(#wool)" stroke="var(--ink)"');return}
+    o+=pg(fs,[[mm[0],0],[mm[1],0],[mm[1],th/2],[mm[0],th/2]],'fill="url(#wool)" stroke="var(--ink)"');
+    o+=pg(fs,[[so[0],0],[so[1],0],[so[1],th*(1-sv)],[so[0],th*(1-sv)]],`fill="url(#wool)" stroke="var(--ink)" opacity="${1-sv*.95}"`)});
+   o+=ln(fs,[0,0],[TAB,0],'stroke="#c3c9cf" stroke-width="4"');
+   if(s>=1){[SOL+GAP,SOL+H-GAP].forEach(x=>o+=ln(fs,[x,-3],[x,th+3],'stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3"'));
+    o+=dim(fs,[0,-1],[4,-1],'4',16,'var(--blue)')+dim(fs,[4,-1],[6,-1],'2',16,'var(--blue)')+dim(fs,[6,-1],[SOL+GAP,-1],'5',16,'var(--red)');
+    o+=dim(fs,[TAB-4,-1],[TAB,-1],'4',16,'var(--blue)')+dim(fs,[TAB-6,-1],[TAB-4,-1],'2',16,'var(--blue)')+dim(fs,[SOL+H-GAP,-1],[TAB-6,-1],'5',16,'var(--red)');
+    o+=dim(fs,[0,th+1],[SOL+GAP,th+1],'11',-16,'var(--ink)')+dim(fs,[SOL+H-GAP,th+1],[TAB,th+1],'11',-16,'var(--ink)')+dim(fs,[SOL,th+5.5],[SOL+H,th+5.5],`alto interior ${f1(H)}`,-14,'var(--ink)');
+    o+=tx(fs,[SOL+GAP,th+3.4],'apoyo',`font-size="13" font-weight="600" fill="var(--red)" text-anchor="middle" paint-order="stroke" stroke="var(--bg)" stroke-width="4"`)+tx(fs,[SOL+H-GAP,th+3.4],'apoyo',`font-size="13" font-weight="600" fill="var(--red)" text-anchor="middle" paint-order="stroke" stroke="var(--bg)" stroke-width="4"`);
+    o+=T(bot.x+bot.w-10,bot.y+bot.h-8,'azul: 4 solapa + 2 media madera · rojo: regla en la línea, la Final corta a 5 cm',`font-size="13" fill="var(--mut)" text-anchor="end"`)}
+   o+=T(30,bot.y+8,'Sección de la tabica','font-size="13" fill="var(--mut)"');
+   if(kd=='corner'){const fc=fit([-10,-30,130,40],{x:20,y:20,w:760,h:250});o='';o+=DEFS;
+    const seg=(x0,x1,col)=>pg(fc,[[x0,0],[x1,0],[x1,8],[x0,8]],`fill="${col}" stroke="var(--ink)"`);
+    o+=seg(0,25,'var(--inner)')+seg(26,50,'var(--inner)')+pg(fc,[[25,0],[26,0],[26,8],[25,8]],`fill="var(--red)" opacity="${v}"`)+tx(fc,[25.5,14],'saliente: ranura 1 cm',`font-size="13" font-weight="700" fill="var(--red)" text-anchor="middle"`);
+    o+=seg(70,95,'var(--inner)')+seg(95,120,'var(--inner)')+ln(fc,[95,0],[95,8],`stroke="var(--blue)" stroke-width="3" opacity="${v}"`)+tx(fc,[95,14],'entrante: corte y −0,5 por lado',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="middle"`);
+    // doblado
+    const ang=v*90;const P0=[0,-20],P1=[25,-20];const P2=rot([50,-20],-ang*D2R,P1);o+=pl(fc,[P0,P1,P2],'stroke="#c3c9cf" stroke-width="6"');
+    const Q0=[70,-20],Q1=[95,-20],Q2=rot([120,-20],ang*D2R,Q1);o+=pl(fc,[Q0,Q1,Q2],'stroke="#c3c9cf" stroke-width="6"');
+    o+=tx(fc,[25,-27],'dobla hacia dentro',LABM)+tx(fc,[95,-27],'dobla hacia fuera',LABM)}
+  } else {
+   const f=fit([-10,-10,TW+10,TAB+10],{x:20,y:20,w:760,h:460});
+   o+=pg(f,[[0,0],[TW,0],[TW,TAB],[0,TAB]],'fill="var(--inner)" stroke="var(--ink)"');
+   [SOL,SOL+H].forEach(y=>o+=ln(f,[0,y],[TW,y],'stroke="var(--blue)" stroke-width="3"'));
+   if(s>=5){const mv=s==5?v:1;[SOL,SOL+Wd].forEach(x=>o+=ln(f,[x,0],[x,TAB*mv],'stroke="#e9ecef" stroke-dasharray="5 4"'));o+=dim(f,[SOL,TAB],[SOL+Wd,TAB],`ancho ${f1(Wd)}`,18,'#ffd76a')+dim(f,[TW,SOL],[TW,SOL+H],`alto ${f1(H)}`,-22,'#ffd76a')}
+   if(s>=6){const a=s==6?v:1;[SOL,SOL+Wd].forEach(x=>o+=ln(f,[x,0],[x,TAB*a],'stroke="var(--blue)" stroke-width="3"'));
+    [[0,0,SOL,SOL],[SOL+Wd,0,TW,SOL],[0,SOL+H,SOL,TAB],[SOL+Wd,SOL+H,TW,TAB]].forEach(([x0,y0,x1,y1])=>o+=pg(f,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],`fill="var(--bg)" opacity="${a}"`))}
+   if(s>=7){const tv=v;o+=pl(f,[[SOL,SOL],[SOL+Wd,SOL],[SOL+Wd,SOL+H],[SOL,SOL+H],[SOL,SOL]],`${TAPE} stroke-width="${(6.3*f.k*tv).toFixed(1)}"`)}
+   o+=tx(f,[TW/2,-6],`tapón ${f1(TW)} × ${f1(TAB)} cm con solapas en los 4 lados`,LABM)}
+  return o};
+ const res=`<h3>Resultado</h3><div class="big">${tapon?`${f1(TW)} × ${f1(TAB)}`:f1(TAB)} <small>cm ${tapon?'de pieza':'de ancho de tira'}</small></div>
+ <div class="kv"><span>Placa</span><b>${P.name}</b></div>
+ <div class="kv"><span>Fórmula</span><b>${tapon?'(ancho + 12) × (alto + 12)':'alto + 12'}</b></div>
+ <div class="kv"><span>Por lado: media madera + solapa</span><b>2 + 4 = 6 cm</b></div>
+ ${tapon?'':`<div class="kv"><span>Largo de tira</span><b>${f1(L)} cm (ancho de placa)</b></div><div class="kv"><span>Tabicas por placa</span><b>${Math.floor(P.PL/TAB)}</b></div>`}
+ <p class="note">Medido con tu Final (unos 12 cm de ancho, cuchilla descentrada): con la regla sobre la pieza corta a 5 cm de la regla; girada 180°, a 1 cm. Siempre deja 2 cm de media madera + 4 cm de solapa. La web usa la primera forma: líneas a 11 cm de cada borde, 11 + (alto − 10) + 11 = alto + 12. Con la segunda, la regla va sobre el sobrante: líneas por fuera de la tira, separadas alto + 14, y el aluminio se corta 1 cm antes de cada línea.${P.esp==40?' Medida hecha con placa de 25 mm: con 40 mm repite la prueba.':''}${H<12?'</p><div class="alert">Con menos de 12 cm de alto la herramienta casi no cabe entre las dos líneas: apóyala con cuidado o márcalo por fuera.</div><p class="note">':''}</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- 9. MIS HERRAMIENTAS (medidas del usuario) ---------- */
+function herrBuild(p){
+ const S=[
+ {t:'Cómo se cogen',d:'Siempre igual: mango hacia ti, etiqueta legible y empujando hacia delante, del canto macho al hembra (el macho queda hacia ti). Así las medidas de esta ficha valen tal cual. El canto de la herramienta va pegado a la regla.',tools:['sentido: hacia delante, macho → hembra'],k:'hold',tl:'I',rs:'L'},
+ {t:'Intermedia · regla a la izquierda',d:'Herramienta de 10 cm. Con la regla pegada a su canto izquierdo, las cuchillas cortan a 5 y 8 cm de la regla: una ranura de media madera de 3 cm. Así se usa en el tramo recto, con la Regla Escuadra a la izquierda.',tools:['Intermedia (roja)','regla','sentido: hacia delante, macho → hembra'],k:'cut',tl:'I',rs:'L'},
+ {t:'Intermedia · regla a la derecha',d:'Si la regla va pegada al canto derecho, las cuchillas cortan a 2 y 5 cm de la regla.',tools:['Intermedia (roja)','regla','sentido: hacia delante, macho → hembra'],k:'cut',tl:'I',rs:'R'},
+ {t:'Final · regla a la izquierda (sobre la pieza)',d:'Herramienta de 12 cm. Con la regla a la izquierda, encima de la pieza: escalón a 5 cm de la regla, luego 2 cm de media madera y 4 cm de solapa hacia la derecha. Es la forma que usa la web para tabicas y tapones.',tools:['Final (azul)','regla','sentido: hacia delante, macho → hembra'],k:'cut',tl:'F',rs:'L'},
+ {t:'Final · regla a la derecha (sobre el sobrante)',d:'Con la regla a la derecha: 1 cm libre, 4 cm de solapa, 2 cm de media madera y el escalón a 7 cm de la regla. La pieza queda a la izquierda, lejos de la regla.',tools:['Final (azul)','regla','sentido: hacia delante, macho → hembra'],k:'cut',tl:'F',rs:'R'},
+ {t:'La solapa sale siempre a la derecha',d:'Empujando hacia delante, la solapa de la Final queda siempre a la derecha del escalón, pongas la regla donde la pongas. Si la necesitas a la izquierda, gira la placa 180° y vuelve a empujar hacia delante (es lo mismo que empujar de hembra a macho).',tools:['sentido: gira la placa 180°'],k:'flip',tl:'F',rs:'L'}];
+ const TOOL={I:{w:10,name:'I',col:'var(--red)',zones:[[5,8]],blades:[5,8]},F:{w:12,name:'F',col:'var(--blue)',zones:[[5,7],[7,11]],blades:[5,7,11]}}; // medidas desde el canto IZQUIERDO de la herramienta (mango hacia ti)
+ const draw=(s,u)=>{const st=S[s],TT=TOOL[st.tl],v=ease(u);let o=DEFS;
+  const mir=st.rs=='R',W=TT.w;
+  // coordenadas: regla en x=0; herramienta a su derecha (x 0..W) o a su izquierda (x -W..0)
+  const X0=mir?-W:0,bx=x=>mir?-x:x; // distancia desde la regla -> x
+  const f=fit([-16,-26,16,26],{x:30,y:20,w:740,h:300});
+  // placa
+  o+=pg(f,[[-16,-14],[16,-14],[16,24],[-16,24]],'fill="var(--inner)" stroke="var(--ink)"');
+  o+=ln(f,[-16,-14],[16,-14],'stroke="var(--wool)" stroke-width="5"')+tx(f,[-15.5,-17.5],'canto macho · hacia ti',`font-size="13" font-weight="700" fill="var(--woold)" text-anchor="start"`);
+  o+=ln(f,[-16,24],[16,24],'stroke="var(--blue)" stroke-width="5"')+tx(f,[-15.5,25],'canto hembra',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="start"`);
+  // regla
+  const rx=mir?[0,3.5]:[-3.5,0];o+=pg(f,[[rx[0],-15],[rx[1],-15],[rx[1],25],[rx[0],25]],'fill="#c9ced4" stroke="#fff" opacity=".9"')+tx(f,[(rx[0]+rx[1])/2,-12.5],'regla',`font-size="13" font-weight="700" fill="#17181b" text-anchor="middle"`);
+  // surcos dejados
+  const prog=st.k=='hold'?0:v;const ty=-10+prog*26;
+  if(st.k!='hold')TT.zones.forEach(([a,b],i)=>{const xa=X0+a,xb=X0+b;o+=pg(f,[[Math.min(xa,xb),-14],[Math.max(xa,xb),-14],[Math.max(xa,xb),Math.min(ty,24)],[Math.min(xa,xb),Math.min(ty,24)]],`fill="url(#wool)" opacity="${i?'.55':'.9'}"`)});
+  // herramienta
+  const ty0=Math.min(ty,13);o+=pg(f,[[X0,ty0-8],[X0+W,ty0-8],[X0+W,ty0+8],[X0,ty0+8]],'fill="#2a2c31" stroke="#000" stroke-width="1.5" opacity=".93"');
+  o+=pg(f,[[X0+W/2-1.6,ty0-8],[X0+W/2+1.6,ty0-8],[X0+W/2+1.2,ty0-15],[X0+W/2-1.2,ty0-15]],'fill="#1b1c20" stroke="#000"')+tx(f,[X0+W/2,ty0-13],'mango',`font-size="12" fill="#bbb" text-anchor="middle"`);
+  o+=pg(f,[[X0+W/2-3,ty0+2],[X0+W/2+3,ty0+2],[X0+W/2+3,ty0+5],[X0+W/2-3,ty0+5]],`fill="${TT.col}"`)+tx(f,[X0+W/2,ty0+2.6],TT.name,`font-size="16" font-weight="700" fill="#fff" text-anchor="middle"`);
+  TT.blades.forEach(b=>o+=ln(f,[X0+b,ty0-8],[X0+b,ty0+8],'stroke="#e9ecef" stroke-width="2" stroke-dasharray="3 3"'));
+  o+=sentW(f,[mir?-W-2.5:W+2.5,-12],[mir?-W-2.5:W+2.5,22],'hacia delante',mir?18:-18);
+  // cotas desde la regla
+  if(st.k!='hold'){const ds=st.tl=='I'?(mir?[2,5]:[5,8]):(mir?[1,5,7]:[5,7,11]);
+   }
+  // sección
+  const fs=fit([-16,-7,16,5],{x:30,y:335,w:740,h:150});const th=2.5;
+  if(st.k=='hold'){o+=T(400,410,'Mango hacia ti · etiqueta legible · empuja hacia delante','font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle"');return o}
+  const cuts=st.tl=='I'?[[5,8]]:[[5,7,'mm'],[7,11,'sol']];
+  // dibuja panel cortado en sección
+  o+=ln(fs,[-16,0],[16,0],'stroke="#c3c9cf" stroke-width="4"');
+  if(st.tl=='I'){const a=X0+5,b=X0+8,lo=Math.min(a,b),hi=Math.max(a,b);o+=pg(fs,[[-16,0],[lo,0],[lo,th],[-16,th]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[hi,0],[16,0],[16,th],[hi,th]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[lo,0],[hi,0],[(lo+hi)/2,th*.0+0.01]],'fill="none"');
+   o+=pg(fs,[[lo,th],[hi,th],[hi,th],[lo,th]],'')+tx(fs,[(lo+hi)/2,th+2],'ranura 3 cm',`font-size="13" font-weight="700" fill="var(--red)" text-anchor="middle"`)}
+  else{const e=bx(5),m=bx(7),so=bx(11);const piece=mir?[[-16,0],[Math.min(e,0)>-16?Math.min(e,-0.001):-16,0]]:null;
+   // pieza (lado del escalón) y solapa
+   const eL=Math.min(e,so)==e?'L':'R';
+   if(!mir){o+=pg(fs,[[-16,0],[e,0],[e,th],[-16,th]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[e,0],[m,0],[m,th/2],[e,th/2]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[so,0],[16,0],[16,th],[so,th]],'fill="url(#wool)" stroke="var(--ink)" opacity=".35"');
+    o+=tx(fs,[(e+m)/2-.3,th+1.6],'2',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="middle"`)+tx(fs,[(m+so)/2+.6,th+1.6],'solapa 4',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="middle"`)}
+   else{const E=bx(7),M=bx(5),SO=bx(1);o+=pg(fs,[[-16,0],[E,0],[E,th],[-16,th]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[E,0],[M,0],[M,th/2],[E,th/2]],'fill="url(#wool)" stroke="var(--ink)"')+pg(fs,[[SO,0],[16,0],[16,th],[SO,th]],'fill="url(#wool)" stroke="var(--ink)" opacity=".35"');
+    o+=tx(fs,[(E+M)/2-.3,th+1.6],'2',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="middle"`)+tx(fs,[(M+SO)/2+.6,th+1.6],'solapa 4',`font-size="13" font-weight="700" fill="var(--blue)" text-anchor="middle"`)}
+   if(st.k=='flip')o+=T(560,120,'La solapa sale a la DERECHA','font-size="17" font-weight="700" fill="#ff8a00"')+T(560,146,'del escalón. ¿A la izquierda?','font-size="17" font-weight="700" fill="#ff8a00"')+T(560,172,'Gira la placa 180°.','font-size="17" font-weight="700" fill="#ff8a00"');}
+  o+=ln(fs,[0,-3],[0,th+3],'stroke="#c9ced4" stroke-width="4"')+T(36,350,'Sección del corte · línea gris = regla','font-size="13" fill="var(--mut)"');
+  const ds=st.tl=='I'?(mir?[2,5]:[5,8]):(mir?[1,5,7]:[5,7,11]);
+  ds.forEach((d,i)=>{const a=Math.min(0,bx(d)),b=Math.max(0,bx(d));o+=dim(fs,[a,-0.2],[b,-0.2],`${d} cm`,18+i*22,'var(--ink)')});
+  return o};
+ const res=`<h3>Tus herramientas</h3>
+ <div class="kv"><span>Intermedia: ancho</span><b>10 cm</b></div>
+ <div class="kv"><span>Intermedia: cuchillas (regla izq.)</span><b>5 y 8 cm</b></div>
+ <div class="kv"><span>Intermedia: cuchillas (regla dcha.)</span><b>2 y 5 cm</b></div>
+ <div class="kv"><span>Final: ancho</span><b>12 cm</b></div>
+ <div class="kv"><span>Final (regla izq.)</span><b>escalón 5 · m.m. 2 · solapa 4</b></div>
+ <div class="kv"><span>Final (regla dcha.)</span><b>libre 1 · solapa 4 · m.m. 2 · escalón 7</b></div>
+ <div class="kv"><span>Solapa de la Final</span><b>siempre a la derecha</b></div>
+ <p class="note">Medidas tomadas con tus herramientas CLIMAVER 360 en placa de 25 mm, cogidas con el mango hacia ti y empujando hacia delante. Falta medir la de macho-hembra.</p>`;
+ return{steps:S,draw,res}}
+
+/* ---------- catálogo ---------- */
+const N=(k,l,d,mn=1,mx=400,sm='')=>({k,l,d,mn,mx,sm});
+const NS=(k,l,sym,num,mn=1,mx=400,sm='medida interior')=>({k,l,d:'',sym,num,mn,mx,sm});
+const SEL=(k,l,d,opts)=>({k,l,d,opts});
+const GUIA=SEL('guia','Cómo marcas','escuadra',[['escuadra','Regla Escuadra'],['liston','Listón recto']]);
+const PLACA=SEL('placa','Placa','3000x1190',[['3000x1190','3,00 × 1,19 m · 25 mm'],['2400x1190','2,40 × 1,19 m · 25 mm']]);
+const FIGS=[
+ {id:'herramientas',g:'Herramientas',n:'Mis herramientas',sub:'Intermedia y Final: cómo se cogen, dónde cortan y hacia dónde sale la solapa.',inp:[],b:p=>herrBuild(p)},
+ {id:'recto',selfSym:1,g:'Tramos rectos',n:'Recto 1 pieza',sub:'Tres cortes con la Intermedia y la solapa con la Final.',inp:[NS('a','Lado A','A',40),NS('b','Lado B','B',30),PLACA,GUIA],b:p=>panelBuild('1',p)},
+ {id:'ll',selfSym:1,g:'Tramos rectos',n:'L + L',sub:'Dos piezas en L, para secciones que no salen de un panel.',inp:[NS('a','Lado A','A',70),NS('b','Lado B','B',50),PLACA,GUIA],b:p=>panelBuild('LL',p)},
+ {id:'ut',selfSym:1,g:'Tramos rectos',n:'U + Tapa',sub:'Una pieza en U y una tapa; cada una cierra con su solapa.',inp:[NS('a','Lado A','A',70),NS('b','Lado B','B',50),PLACA,GUIA],b:p=>panelBuild('UT',p)},
+ {id:'4p',selfSym:1,g:'Tramos rectos',n:'4 piezas',sub:'Grandes secciones y aprovechamiento de restos.',inp:[NS('a','Lado A','A',90),NS('b','Lado B','B',60),PLACA,GUIA,SEL('v','Forma','B',[['A','A · 4 piezas con solapa'],['B','B · 2 doble solapa + 2 rectas']])],b:p=>panelBuild(p.v=='A'?'4A':'4B',p)},
+ {id:'codo',g:'Figuras MTR',n:'Codo 90°',sub:'Dos cortes no paralelos a 22,5°; la pieza central se gira 180°.',inp:[NS('a','Lado A (cara que gira)','A',35,5,200),NS('b','Lado B','B',25),NS('A','Separación R','R',30,5,150,'radio de avance')],b:p=>mtrBuild('codo',p)},
+ {id:'quiebro',g:'Figuras MTR',n:'Quiebro / desvío',sub:'Dos cortes paralelos: el conducto se desplaza sin cambiar de dirección.',inp:[NS('a','Lado A (cara que gira)','A',35,5,200),NS('b','Lado B','B',25),NS('A','Separación R','R',40,5,200,'entre cortes')],b:p=>mtrBuild('quiebro',p)},
+ {id:'d45',g:'Figuras MTR',n:'Desvío 45°',sub:'Un solo corte a 22,5°: al girar la pieza, 45°.',inp:[NS('a','Lado A (cara que gira)','A',35,5,200),NS('b','Lado B','B',25)],b:p=>mtrBuild('d45',{...p,A:0})},
+ {id:'viga',g:'Figuras MTR',n:'Paso de viga',sub:'Doble quiebro de subida y bajada para salvar una viga.',inp:[NS('a','Lado A (cara que sube)','A',25,5,200),NS('b','Lado B','B',45),NS('A','Separación R de cada quiebro','R',30,5,150,''),NS('V','Ancho de la viga','V',40,5,300,'')],b:p=>mtrBuild('viga',p)},
+ {id:'deriv',g:'Derivaciones',n:'Derivación simple',sub:'Un ramal a 45° y el principal sigue recto.',inp:[NS('Z','Principal Z','Z',45,10,300),NS('X','Sigue recto X','X',25,5,300),NS('Y','Ramal 45° Y','Y',25,5,300)],b:p=>derivBuild('simple',p)},
+ {id:'pantalon',g:'Derivaciones',n:'Pantalón',sub:'Doble derivación a 45° hacia los dos lados.',inp:[NS('Z','Principal Z','Z',45,10,300),NS('X','Ramal izquierdo X','X',25,5,300),NS('Y','Ramal derecho Y','Y',25,5,300)],b:p=>derivBuild('pantalon',p)},
+ {id:'triple',g:'Derivaciones',n:'Triple',sub:'Sigue recto y salen dos ramales a 45°.',inp:[NS('Z','Principal Z','Z',45,10,300),NS('X','Sigue recto X','X',25,5,300),NS('Y','Ramal Y','Y',15,5,300),NS('Y2',"Ramal Y'","Y'",15,5,300)],b:p=>derivBuild('triple',p)},
+ {id:'zapato',g:'Derivaciones',n:'Zapato',sub:'Ramificación lateral desde una cara del principal.',inp:[NS('H','Alto del principal','H',40,10,300),NS('bz','Sección del zapato','S',20,5,200),NS('ancho','Ancho del zapato','W',25,5,200),N('sep','Separación cortes',8,7,10,'7–10 cm')],b:p=>zapatoBuild(p)},
+ {id:'red1',g:'Reducciones',n:'Reducción 1 cara',sub:'U + Tapa: reduce un lado y mantiene el otro.',inp:[NS('a','Lado que reduce: inicial','A',40),NS('c','Lado que reduce: final',"A'",30),NS('b','Lado constante','B',30),N('cu','Cuello recto',8,7,10,'7–10 cm'),N('Lr','Largo de reducción',0,0,400,'0 = automático 7:1'),SEL('tipo','Conducto','imp',[['imp','Impulsión'],['ret','Retorno']])],b:p=>red1Build(p)},
+ {id:'red2',g:'Reducciones',n:'Reducción 2 caras',sub:'Embocaduras y salidas de máquina, por tapas.',inp:[NS('A','Tapas: ancho inicial A','A',40),NS('A2',"Tapas: ancho final A'","A'",20),NS('B','Lateral inicial','B',20),NS('B2','Lateral final',"B'",15),NS('C','Longitud C','C',50,10,300,''),N('cu','Cuello recto',8,7,10,'7–10 cm')],b:p=>red2Build(p)},
+ {id:'tabica',g:'Tapas y tabicas',n:'Tabica (pared)',sub:'Método URSA AIR con cuchillas CLIMAVER: la pared que cierra las tapas.',inp:[NS('H','Alto interior','H',20,5,100),PLACA],b:p=>tabicaBuild(p,false)},
+ {id:'tapon',g:'Tapas y tabicas',n:'Tapón',sub:'Cierre del final de un conducto, con solapa en los cuatro lados.',inp:[NS('W','Ancho interior','W',40,5,200),NS('H','Alto interior','H',20,5,100),PLACA],b:p=>tabicaBuild(p,true)},
+ {id:'curva90t',g:'Tapas y tabicas',n:'Curva 90° por tapas',sub:'Dos tapas en L con chaflán a 45° y dos tabicas.',inp:[NS('A','Ancho interior','A',30,5,120),NS('H','Alto interior','H',20,5,100),PLACA],b:p=>tapaBuild('curva90',p)},
+ {id:'curva45t',g:'Tapas y tabicas',n:'Curva 45° por tapas',sub:'Cambio de dirección de 45° con tapas y tabicas.',inp:[NS('A','Ancho interior','A',30,5,120),NS('H','Alto interior','H',20,5,100),PLACA],b:p=>tapaBuild('curva45',p)},
+ {id:'derivt',g:'Tapas y tabicas',n:'Derivación por tapas',sub:'Entrada A, sigue recto C y ramal B a 90°; caudal libre o forzado.',inp:[NS('A','Entrada A','A',40,10,150),NS('B','Ramal B','B',20,5,120),NS('C','Sigue recto C','C',30,5,150),NS('H','Alto interior','H',20,5,100),SEL('modo','Reparto','libre',[['libre','Caudal libre'],['forz','Caudal forzado']]),N('pct','% caudal que sigue recto',70,10,90),PLACA],b:p=>tapaBuild('deriv',p)},
+ {id:'pantalont',g:'Tapas y tabicas',n:'Pantalón por tapas',sub:'Entrada A que se abre en C a la izquierda y B a la derecha.',inp:[NS('A','Entrada A','A',40,10,150),NS('B','Salida dcha. B','B',25,5,120),NS('C','Salida izq. C','C',25,5,120),NS('H','Alto interior','H',20,5,100),PLACA],b:p=>tapaBuild('pantalon',p)},
+ {id:'red1t',g:'Tapas y tabicas',n:'Reducción 1 lado por tapas',sub:'Embocadura que reduce por un lado: cuello 10 + transición + cuello 10.',inp:[NS('A','Ancho entrada A','A',50,10,200),NS('B','Ancho salida B','B',30,5,200),NS('H','Alto interior','H',20,5,100),NS('T','Transición','T',40,10,150,''),PLACA],b:p=>tapaBuild('red1',p)},
+ {id:'red2t',g:'Tapas y tabicas',n:'Reducción 2 lados por tapas',sub:'Embocadura simétrica, típica en la salida de máquina.',inp:[NS('A','Ancho entrada A','A',100,10,250),NS('B','Ancho salida B','B',50,5,250),NS('H','Alto interior','H',20,5,100),NS('T','Transición','T',40,10,150,''),PLACA],b:p=>tapaBuild('red2',p)},
+ {id:'soportes',g:'Soporte',n:'Refuerzos y soportes',sub:'Distancias según presión y dimensión del conducto.',inp:[N('side','Lado mayor (mm)',800,100,3000),N('Pa','Presión de trabajo (Pa)',450,0,1000),N('Lm','Longitud del tramo (m)',6,1,60),SEL('tipo','Conducto','ret',[['imp','Impulsión'],['ret','Retorno']])],b:p=>refBuild(p)}];
+
+/* ---------- estado y UI ---------- */
+const ALT={codo:'curva90t',d45:'curva45t',quiebro:'curva45t',deriv:'derivt',pantalon:'pantalont',red1:'red1t',red2:'red2t'};
+const noMTR=t=>t.replace(/la cuchilla recta MTR|la cuchilla recta|la cuchilla de hoja recta/g,'el cuchillo guiado con la Regla Escuadra (ángulo de 22,5°)').replace(/la cuchilla inclinada (de |a )?22,5°/g,'el cuchillo inclinado a 22,5° guiado con la Regla Escuadra').replace(/cuchilla recta/g,'cuchillo');
+const mapTool=t=>t=='cuchilla recta MTR'?'cuchillo + Regla Escuadra 22,5°':t=='cuchilla inclinada 22,5°'?'cuchillo inclinado 22,5°':t.replace('cuchilla recta','cuchillo');
+let cur=0,model=null,vals={},S={s:0,u:1,play:false,anim:false,last:0,hold:0};
+const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let hasMTR=!!store.get('mtr-tools');
+const groups=[...new Set(FIGS.map(f=>f.g))];
+const ICP={herramientas:'M8 6h20v20H8zM18 6V2M12 14h12M26 26l14-14 4 4-14 14z',recto:'M6 10h36v12H6z',ll:'M6 10h36v12H6zM6 10l12 12',ut:'M6 10h36v12H6zM6 22h36',
+'4p':'M6 10h36v12H6zM6 10h36M6 22h36M6 10v12M42 10v12',codo:'M4 26h14l8-8V4h-10v10l-4 4H4z',quiebro:'M2 24h12l8-12h24v-8H18l-8 12H2z',d45:'M2 26h18l16-16 6 6-14 14H2z',viga:'M2 24h10l6-8h12l6 8h10v-6h-8l-6-8H16l-6 8H2zM18 26h12v4H18z',
+deriv:'M18 30V4h-12v26M18 16l14-12 6 6-14 12',pantalon:'M18 30v-8L6 10l-4 4 10 10v6M30 30v-8l12-12 4 4-10 10v6',triple:'M20 30V4h8v26M20 18L8 6l-4 4 12 12M28 18l12-12 4 4-12 12',zapato:'M2 22h44v8H2zM14 22l8-12h10l-8 12',
+red1:'M4 6v20h18l14-6V12L22 6z',red2:'M4 4v24h14l20-8v-8L18 4z',tabica:'M8 4h12v24H8zM8 4v24M20 4v24M11 4v24M17 4v24',tapon:'M6 6h28v20H6zM12 11h16v10H12z',
+curva90t:'M6 30V4h16l14 14v12H22V20l-4-4H6',curva45t:'M6 30V8h14l16 16-8 8-12-12H6',derivt:'M6 30V2h12v12l6-6h18v12H22v10z',pantalont:'M14 30v-6L4 14V6h12l8 8 8-8h12v8L34 24v6z',red1t:'M6 30V2h14v8l14 6v14z',red2t:'M4 30V2h40v6l-10 8v14H14V16L4 8z',soportes:'M4 14h40v10H4zM12 4v10M36 4v10M8 4h8M32 4h8'};
+const icon=id=>`<svg class="ic" viewBox="0 0 48 32" aria-hidden="true"><path d="${ICP[id]||'M6 10h36v12H6z'}" fill="var(--wool)" fill-opacity=".25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function renderMenu(q){q=(q||'').trim().toLowerCase();const html=groups.map(g=>{const items=FIGS.map((f,i)=>({f,i})).filter(x=>x.f.g==g&&(!q||(x.f.n+' '+x.f.g+' '+x.f.sub).toLowerCase().includes(q)));if(!items.length)return'';
+ return `<section class="mg"><h3>${esc(g)}</h3><ul>${items.map(x=>`<li><button class="mi" type="button" data-i="${x.i}" aria-current="${x.i==cur}">${icon(x.f.id)}<span>${esc(x.f.n)}</span></button></li>`).join('')}</ul></section>`}).join('');
+ $('#mgrid').innerHTML=html||'<p class="mempty">No hay figuras con ese nombre.</p>'}
+function openMenu(o){$('#menu').hidden=!o;$('#pick').setAttribute('aria-expanded',o);if(o){$('#msearch').value='';renderMenu('');setTimeout(()=>{const c=document.querySelector('.mi[aria-current=true]');(c||$('#msearch')).focus()},0)}}
+$('#pick').addEventListener('click',()=>openMenu($('#menu').hidden));
+$('#msearch').addEventListener('input',e=>renderMenu(e.target.value));
+$('#msearch').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=document.querySelector('.mi');if(b)b.click()}});
+$('#mgrid').addEventListener('click',e=>{const b=e.target.closest('.mi');if(b){openMenu(false);select(+b.dataset.i);$('#pick').focus()}});
+document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#bar'))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#menu').hidden){openMenu(false);$('#pick').focus()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#fig').classList.contains('zoom'))zoomOff()});
+$('#fprev').addEventListener('click',()=>select((cur-1+FIGS.length)%FIGS.length));
+$('#fnext').addEventListener('click',()=>select((cur+1)%FIGS.length));
+function defaults(F){const o={};F.inp.forEach(i=>o[i.k]=i.d);return o}
+function select(i,keepHash){cur=i;const F=FIGS[i];$('#pickic').innerHTML=icon(F.id);$('#pickg').textContent=F.g;$('#pickn').textContent=F.n;
+ vals={...defaults(F),...(store.get('mtr-'+F.id)||{})};
+ $('#fname').textContent=F.n;$('#fsub').textContent=F.sub;$('#tag').textContent=F.g+' · '+F.n;
+ $('#inputs').innerHTML=F.inp.map(n=>`<div class="fld"><label for="in-${n.k}">${esc(n.l)}${n.sm?`<small>${esc(n.sm)}</small>`:''}</label>${n.opts?`<select id="in-${n.k}" data-k="${n.k}">${n.opts.map(o=>`<option value="${o[0]}" ${String(vals[n.k])==o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="in-${n.k}" data-k="${n.k}" type="number" inputmode="decimal" step="any" min="${n.mn}" max="${n.mx}" value="${esc(vals[n.k])}"${n.sym?` placeholder="${n.sym}"`:''}>`}</div>`).join('');
+ if(!keepHash)try{history.replaceState(null,'','#'+F.id)}catch(e){}
+ rebuild(true)}
+function rebuild(reset){const F=FIGS[cur];const p={__S:{}};F.inp.forEach(n=>{let v=vals[n.k];if(!n.opts){if(n.sym&&String(v??'').trim()===''){p.__S[n.k]=n.sym;v=n.num}else{v=parseFloat(String(v).replace(',','.'));if(!isFinite(v))v=n.sym?n.num:n.d;v=cl(v,n.mn,n.mx)}}p[n.k]=v});
+ try{model=F.b(p)}catch(err){console.error(err);return}
+ try{symbolize(F,p)}catch(err){console.error(err);model.sym=null}
+ const usesMTR=model.steps.some(st=>/cuchilla/.test(st.d+(st.tools||[]).join(' ')));
+ $('#mtrbox').hidden=!usesMTR;$('#mtrchk').checked=hasMTR;
+ let extra='';
+ if(usesMTR&&!hasMTR){model.steps=model.steps.map(st=>({...st,d:noMTR(st.d),tools:(st.tools||[]).map(mapTool)}));
+  const alt=FIGS.findIndex(f=>f.id==ALT[F.id]);
+  extra=`<div class="alert">Sin herramientas MTR: los cortes a 22,5° se hacen con cuchillo y la Regla Escuadra (trae el ángulo de 22,5°). Cuesta más que la cuchilla MTR que quede limpio.${alt>=0?` Con tus tres herramientas también puedes hacerla por tapas y tabicas.<button class="altb" type="button" data-alt="${alt}">Hacerla por tapas: ${esc(FIGS[alt].n)}</button>`:''}</div>`}
+ $('#res').innerHTML=model.res+extra;
+ $('#steps').innerHTML=model.steps.map((s,i)=>`<li><button type="button" data-s="${i}"><i>${i+1}</i><span>${esc(s.t)}</span></button></li>`).join('');
+ if(reset){S.s=0;S.u=0;S.play=false;S.anim=true}else{S.s=Math.min(S.s,model.steps.length-1)}
+ ui();autoFit();render()}
+$('#inputs').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;vals[k]=e.target.value;store.set('mtr-'+FIGS[cur].id,vals);rebuild(false)});
+$('#mtrchk').addEventListener('change',e=>{hasMTR=e.target.checked;store.set('mtr-tools',hasMTR);rebuild(false)});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('.altb');if(b)select(+b.dataset.alt)});
+$('#reset').addEventListener('click',()=>{store.set('mtr-'+FIGS[cur].id,null);select(cur,true)});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(+b.dataset.s)});
+function go(s){S.s=cl(s,0,model.steps.length-1);S.u=0;S.anim=true;S.play=false;ui()}
+$('#bnext').addEventListener('click',()=>{if(S.s<model.steps.length-1)go(S.s+1);else{S.u=0;S.anim=true}});
+$('#bprev').addEventListener('click',()=>go(S.s-1));
+$('#brep').addEventListener('click',()=>go(S.s));
+$('#bplay').addEventListener('click',()=>{if(S.play){S.play=false;S.anim=false}else{S.play=true;if(S.s==model.steps.length-1&&S.u>=1){S.s=0;S.u=0}S.anim=true}ui()});
+$('#scrub').addEventListener('input',e=>{const n=model.steps.length;const v=+e.target.value/1000*n;S.s=Math.min(n-1,Math.floor(v));S.u=v>=n?1:v-S.s;S.play=false;S.anim=false;ui();render()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select')||!$('#menu').hidden)return;if(e.key=='ArrowRight'){$('#bnext').click();e.preventDefault()}if(e.key=='ArrowLeft'){$('#bprev').click();e.preventDefault()}if(e.key==' '){$('#bplay').click();e.preventDefault()}});
+function ui(){const st=model.steps[S.s];$('#snum').textContent=S.s+1;$('#stit').textContent=st.t;$('#sdesc').textContent=st.d;
+ $('#stools').innerHTML=(st.tools||[]).map(t=>`<span class="tl ${/^sentido/.test(t)?'s':/roja/.test(t)?'r':/azul/.test(t)?'a':/cola/i.test(t)?'y':''}">${esc(t)}</span>`).join('');
+ $('#cnt').textContent=`Paso ${S.s+1} de ${model.steps.length}`;if(typeof zsync=='function')zsync();
+ document.querySelectorAll('#steps button').forEach((b,i)=>{b.className=i<S.s?'done':i==S.s?'cur':'';b.setAttribute('aria-current',i==S.s?'step':'false')});
+ $('#lplay').textContent=S.play?'Pausa':'Reproducir';$('#iplay').textContent=S.play?'pause':'play_arrow'}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small=()=>innerWidth<=600;
+/* ---------- modo letras: convierte los números que dependen de medidas vacías en fórmulas ---------- */
+const NUMRE=/\d+(?:,\d+)?/g;
+const toks=str=>(String(str).match(NUMRE)||[]).map(t=>+t.replace(',','.'));
+const BASES=[1,Math.SQRT2,Math.SQRT2-1];
+function snap(c){if(Math.abs(c)<.005)return 0;if(Math.abs(c-Math.round(c))<.012)return Math.round(c);for(const bs of BASES)for(let q=-16;q<=16;q++){if(!q)continue;const t=q/4*bs;if(Math.abs(c-t)<.012)return t}return NaN}
+function fmtC(c){const r=Math.round(c*100)/100;return r.toLocaleString('es-ES',{maximumFractionDigits:2})}
+function expr(cs,k){ // cs: [[sym,coef]], k: constante
+ let nz=cs.filter(x=>Math.abs(x[1])>1e-9);if(!nz.length)return null;nz=[...nz.filter(x=>x[1]>0),...nz.filter(x=>x[1]<0)];
+ const lin=(list,kk)=>{if(list.every(x=>x[1]<0)&&Math.round(kk*10)/10>0){let o=(Math.round(kk*10)/10).toLocaleString('es-ES');list.forEach(([sy,c])=>{const a=Math.abs(c);o+=` − ${(Math.abs(a-1)<1e-9?'':fmtC(a))+sy}`});return o}let o='';list.forEach(([sy,c],i)=>{const a=Math.abs(c),sg=c<0?'−':'+';const t=(Math.abs(a-1)<1e-9?'':fmtC(a))+sy;o+=i==0?(c<0?'−'+t:t):` ${sg} ${t}`});const kr=Math.round(kk*10)/10;if(Math.abs(kr)>=.05)o+=` ${kr<0?'−':'+'} ${Math.abs(kr).toLocaleString('es-ES')}`;return o};
+ const allInt=nz.every(x=>Math.abs(x[1]-Math.round(x[1]))<1e-9);if(allInt)return lin(nz,k);
+ const m=Math.min(...nz.map(x=>Math.abs(x[1])));const q=nz.map(([sy,c])=>[sy,c/m]),kq=k/m;
+ if(q.every(x=>Math.abs(x[1]-Math.round(x[1]))<.02)){const inner=lin(q.map(([sy,c])=>[sy,Math.round(c)]),kq);const inv=1/m;const one=q.length==1&&Math.abs(kq)<.05;
+  const wrap=one?inner:`(${inner})`;
+  if(Math.abs(inv-Math.round(inv))<.01&&inv>1.5)return `${wrap}/${Math.round(inv)}`;
+  return `${wrap} × ${fmtC(m)}`}
+ return lin(nz,k)}
+function symStrs(base,vars,norm){ // base: string; vars: [{sym,num,s1,s2}] (cadenas con +5 y +10)
+ const t0=toks(base);if(!t0.length)return null;
+ const tv=vars.map(v=>({sym:v.sym,num:v.num,a:toks(v.s1),b:toks(v.s2),c:toks(v.s3)}));
+ if(tv.some(v=>v.a.length!=t0.length||v.b.length!=t0.length))return null;
+ const nt=norm!=null?String(norm).match(NUMRE)||[]:null;if(nt&&nt.length!=t0.length)return null;
+ let i=0;return String(norm!=null?norm:base).replace(NUMRE,(m,off)=>{const x=t0[i];const cs=[];let ok=true,bad=false;
+  tv.forEach(v=>{const d1=(v.a[i]-x)/5,d2=(v.b[i]-x)/10;if(Math.abs(d1-d2)>.02)ok=false;if(v.c.length==t0.length&&Math.abs((v.c[i]-x)/-3-d1)>.02)ok=false;const c=snap(d1);if(isNaN(c))bad=true;else if(Math.abs(c)>1e-9)cs.push([v.sym,c,v.num])});
+  i++;
+  if(bad||!ok)return '—';if(!cs.length)return m;
+  const k=x-cs.reduce((a,[,c,n])=>a+c*n,0);let e=expr(cs.map(([sy,c])=>[sy,c]),k);if(!e)return m;
+  const multi=/ [+−] /.test(e)&&!/^\(.*\)(\/\d+| × [\d,]+)?$/.test(e)||/^−/.test(e);const src=String(norm!=null?norm:base);const pre=src.slice(Math.max(0,off-3),off),post=src.slice(off+m.length,off+m.length+3);
+  if(multi&&(/[−\-+×\/·]\s*$/.test(pre)||/^\s*[×\/·]/.test(post)))e=`(${e})`;return e})}
+const cleanEq=t=>t.replace(/\b([A-Z]'?) = \1(?![\w'])/g,'$1').replace(/(\(?[A-Z][A-Z' +−,×\/()\d]{0,24}?) = \1(?![\w'])/g,'$1');
+function symbolize(F,p){model.sym=null;const keys=Object.keys(p.__S||{});if(!keys.length||F.selfSym)return;
+ HP=true;let base,vm;try{base=F.b(p);vm=keys.map(k=>{const q1={...p,[k]:p[k]+5},q2={...p,[k]:p[k]+10},q3={...p,[k]:p[k]-3};return{k,sym:p.__S[k],num:p[k],m1:F.b(q1),m2:F.b(q2),m3:F.b(q3)}})}finally{HP=false}
+ const conv=(get)=>{const b=get(base);const out=symStrs(b,vm.map(v=>({sym:v.sym,num:v.num,s1:get(v.m1),s2:get(v.m2),s3:get(v.m3)})),get(model));return out==null?null:cleanEq(out)};
+ model.steps=model.steps.map((st,i)=>{const t=conv(m=>m.steps[i]?.t??''),d=conv(m=>m.steps[i]?.d??'');const tl=(st.tools||[]).map((x,j)=>conv(m=>(m.steps[i]?.tools||[])[j]??'')??x);return{...st,t:t??st.t,d:d??st.d,tools:tl}});
+ const r=conv(m=>m.res);if(r!=null)model.res=r;
+ model.sym={base,vm,maps:{}}}
+const TXT=/(<text\b[^>]*>)([^<]*)(<\/text>)/g;
+const txts=h=>[...String(h).matchAll(TXT)].map(m=>m[2]);
+function symMap(s){const S_=model.sym;if(S_.maps[s])return S_.maps[s];const mp={};
+ [0,.25,.5,.75,1].forEach(u=>{let nb;HP=false;try{nb=txts(model.draw(s,u))}catch(e){return}
+  let hb,hv;HP=true;try{hb=txts(S_.base.draw(s,u));hv=S_.vm.map(v=>({sym:v.sym,num:v.num,a:txts(v.m1.draw(s,u)),b:txts(v.m2.draw(s,u)),c:txts(v.m3.draw(s,u))}))}catch(e){HP=false;return}finally{HP=false}
+  if(hb.length!=nb.length)return;const sk=t=>t.replace(NUMRE,'#');
+  const pick=(arr,t,i)=>{const k=hb.slice(0,i).filter(x=>sk(x)==sk(t)).length;const c=arr.filter(x=>sk(x)==sk(t));return c[k]};
+  hb.forEach((t,i)=>{if(!/\d/.test(t)||mp[nb[i]])return;const vv=hv.map(v=>({sym:v.sym,num:v.num,s1:pick(v.a,t,i),s2:pick(v.b,t,i),s3:pick(v.c,t,i)??''}));if(vv.some(v=>v.s1==null||v.s2==null))return;const out=symStrs(t,vv,nb[i]);if(out!=null&&out!=nb[i]){let o2=cleanEq(out);if(/^\s*[\d,]+\s*$/.test(nb[i])&&o2.length>12)o2='';mp[nb[i]]=o2}})});
+ return S_.maps[s]=mp}
+function symDraw(h){if(!model.sym)return h;const mp=symMap(S.s);return h.replace(TXT,(m,a,t,c)=>mp[t]!=null?a+mp[t]+c:m)}
+let FB=[];
+function autoFit(){const svg=$('#svg');svg.setAttribute('viewBox','0 0 800 500');FB=[];
+ try{model.steps.forEach((_,i)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;[0,.35,.7,1].forEach(u=>{svg.innerHTML=scaleTxt(model.sym?(()=>{const sv=S.s;S.s=i;const h=symDraw(model.draw(i,u));S.s=sv;return h})():model.draw(i,u));const b=svg.getBBox();if(b.width>0&&b.height>0){x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}});
+  if(x1>x0){const pd=10;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(800,x1+pd);y1=Math.min(500,y1+pd);FB[i]=[x0,y0,x1-x0,y1-y0]}})}catch(e){}
+ applyFit()}
+function applyFit(){const svg=$('#svg'),fig=$('#fig'),zoomed=fig.classList.contains('zoom'),bx=FB[S.s];
+ if((small()||zoomed)&&bx){svg.setAttribute('viewBox',bx.map(v=>v.toFixed(1)).join(' '));fig.style.aspectRatio=zoomed?'':String(cl(bx[2]/bx[3],.75,3.5))}
+ else{svg.setAttribute('viewBox','0 0 800 500');fig.style.aspectRatio=''}}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(model){autoFit();render()}},200)});
+function zsync(){const z=$('#zcnt');if(z&&model)z.textContent=`Paso ${S.s+1} / ${model.steps.length}`;const pl=$('#zplay');if(pl)pl.textContent=S.play?'❚❚':'▶'}
+function zoomOn(){const fig=$('#fig');const done=()=>{autoFit();render();zsync()};
+ fig.classList.add('zoom');document.body.classList.add('zoomed');document.body.style.overflow='hidden';done()}
+function zoomOff(){const fig=$('#fig');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});fig.classList.remove('zoom');document.body.classList.remove('zoomed');document.body.style.overflow='';setTimeout(()=>{autoFit();render()},150)}
+$('#zbtn').addEventListener('click',()=>{($('#fig').classList.contains('zoom')||document.fullscreenElement)?zoomOff():zoomOn()});
+$('#zclose').addEventListener('click',zoomOff);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){$('#fig').classList.remove('zoom');setTimeout(()=>{autoFit();render()},150)}});
+$('#zprev').addEventListener('click',()=>{$('#bprev').click();zsync()});
+$('#znext').addEventListener('click',()=>{$('#bnext').click();zsync()});
+$('#zplay').addEventListener('click',()=>{$('#bplay').click();zsync()});
+function scaleTxt(h){if(!small()||$('#fig').classList.contains('zoom'))return h;return h.replace(/font-size="([\d.]+)(px)?"/g,(m,n)=>`font-size="${(+n*1.3).toFixed(1)}"`)}
+let lastFitS=-1;
+function render(){if(S.s!==lastFitS){lastFitS=S.s;applyFit()}try{$('#svg').innerHTML=scaleTxt(symDraw(model.draw(S.s,S.u)))}catch(err){console.error(err)}
+ $('#scrub').value=Math.round((S.s+S.u)/model.steps.length*1000)}
+function frame(ts){const dt=Math.min(.1,(ts-(S.last||ts))/1000);S.last=ts;
+ if(S.anim){if(S.hold>0){S.hold-=dt;if(S.hold<=0){S.s++;S.u=0;ui()}}else{const dur=2.6/(+$('#speed').value);S.u=reduce?1:S.u+dt/dur;if(S.u>=1){S.u=1;if(S.play&&S.s<model.steps.length-1){S.hold=.7/(+$('#speed').value)}else{S.anim=false;if(S.play){S.play=false;ui()}}}}render()}
+ requestAnimationFrame(frame)}
+const h=location.hash.slice(1),hi=FIGS.findIndex(f=>f.id==h);
+select(hi>=0?hi:0,hi>=0);
+addEventListener('hashchange',()=>{const i=FIGS.findIndex(f=>f.id==location.hash.slice(1));if(i>=0&&i!=cur)select(i,true)});
+requestAnimationFrame(frame);
+}
+</script>
+<style>
+
+@font-face{font-family:'Material Symbols Outlined';font-style:normal;font-weight:400;font-display:block;src:url(/icons/material-symbols.woff) format('woff')}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:'liga'}
+i.material-symbols-outlined{font-style:normal}
+/* Colores de BOMI (Tailwind slate / zinc / blue) */
+:root{color-scheme:light;--bg:light-dark(#f8fafc,#000);--card:light-dark(#fff,#18181b);--line:light-dark(#e2e8f0,#27272a);--ink:light-dark(#0f172a,#f1f5f9);--mut:light-dark(#64748b,#94a3b8);--blue:light-dark(#2563eb,#60a5fa);--soft:light-dark(#f1f5f9,#27272a);--field:light-dark(#f8fafc,#27272a);--fieldb:light-dark(#cbd5e1,#3f3f46);--head:var(--card)}
+:root.dark{color-scheme:dark}
+body{font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:2px 2px 24px}
+h1,h2,h3{font-weight:600;line-height:1.2}
+:focus-visible{outline:2px solid var(--blue)}
+/* Selector de figura: tarjeta blanca como el selector de día del Diario */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);color:var(--ink);padding:0 0 12px;margin-top:0}
+.bar>.nav,.bar>.pick{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.nav{min-width:44px;min-height:44px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);display:grid;place-items:center}
+.nav:hover{border:0;background:light-dark(#e2e8f0,#3f3f46)}
+.pick{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;min-height:56px;padding:6px 10px}
+.pick:hover,.pick[aria-expanded=true]{border-color:var(--blue)}
+.pick small{color:var(--blue);font-size:12px;font-weight:600}
+.pick b{font-family:inherit;font-size:17px;font-weight:600;line-height:1.2}
+.pick .car{display:flex;align-items:center;gap:2px;color:var(--blue);font-size:13px;font-weight:600}
+@media(max-width:600px){.pick b{font-size:16px}.pick .car{font-size:13px}}
+.pick svg.ic{width:42px;height:28px;color:var(--ink)}
+.menu{top:calc(100% - 4px);border:1px solid var(--line);border-radius:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,.15);background:var(--card);padding:16px;max-height:65dvh}
+.msearch{border-radius:999px;background:var(--field);border:1px solid var(--line);padding:8px 16px;font-size:14px}
+.mg h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600}
+.mi{border-radius:12px;font-size:15px}
+.mi:hover,.mi:focus-visible{background:var(--soft);border-color:transparent}
+.mi[aria-current=true]{background:light-dark(#dbeafe,#172554);color:light-dark(#1e40af,#bfdbfe);font-weight:600}
+/* Columnas */
+.wrap{padding:0;gap:16px}
+@media(min-width:861px){.wrap{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
+.mtrk{border-radius:16px;border-color:var(--fieldb)}.mtrk input{accent-color:var(--blue)}
+.altb{border:0;border-radius:999px;background:var(--blue);color:light-dark(#fff,#0f172a);font-weight:500}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.panel h2{font-size:18px;font-weight:600;margin-bottom:2px}
+.panel .sub{font-size:14px}
+.fld label{font-size:13px;font-weight:500}
+.fld small{font-size:12px}
+.fld input,.fld select{background:var(--field);border:1px solid var(--fieldb);border-radius:12px;font-size:15px}
+.fld input:focus,.fld select:focus{outline:2px solid var(--blue);outline-offset:0;border-color:transparent}
+.reset{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-weight:500;font-size:14px}
+.reset .material-symbols-outlined{font-size:18px}
+.res h3{font-size:15px;font-weight:600;color:var(--blue)}
+.big{font-family:inherit;font-weight:700;font-size:32px;letter-spacing:-.02em}
+.big small{font-size:15px;font-weight:500;letter-spacing:0}
+.kv{font-size:14px;border-bottom:1px solid var(--line)}
+.kv span{color:var(--mut)}
+.alert{border-radius:12px;border-left-width:0;padding:10px 12px;background:light-dark(#fff7ed,#431407);color:light-dark(#9a3412,#fdba74)}
+.okk{background:light-dark(#ecfdf5,#022c22);color:light-dark(#047857,#6ee7b7)}
+/* Escenario */
+.stage{gap:12px}
+.fig{background:var(--card);border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.fig .tag{border-radius:999px;font-size:12px;background:var(--soft);padding:2px 10px}
+.ctrl{gap:8px}
+.btn{white-space:nowrap;border:0;border-radius:999px;background:var(--soft);font-weight:500;font-size:14px;padding:8px 14px;gap:4px;color:var(--ink)}
+.btn:hover{border:0;background:light-dark(#e2e8f0,#3f3f46)}
+.btn .material-symbols-outlined{font-size:20px}
+.btn.pri{background:var(--blue);color:light-dark(#fff,#0f172a);box-shadow:0 4px 6px -1px rgba(37,99,235,.3);padding:8px 18px}
+.btn.pri:hover{background:light-dark(#1d4ed8,#93c5fd)}
+.scrub{accent-color:var(--blue)}
+.ctrl select{border:0;border-radius:999px;background:var(--soft);padding:0 10px;font-size:14px}
+.cnt{font-size:13px}
+@media(max-width:600px){.btn .lbl{display:none}.ctrl{display:grid;grid-template-columns:auto 1fr auto auto;}.btn.pri{justify-content:center}.scrub{grid-column:1/-2}.cnt{grid-column:1/-1;text-align:center}}
+.now{background:var(--card);border-radius:24px;padding:16px;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.num{font-family:inherit;font-weight:700;font-size:26px;line-height:1;background:var(--blue);color:light-dark(#fff,#0f172a);border-radius:16px;padding:10px 0;min-width:52px}
+@media(max-width:600px){.num{font-size:22px;min-width:44px;padding:9px 0}}
+.now h3{font-size:16px;font-weight:600}
+.now p{font-size:14px;color:light-dark(#334155,#cbd5e1)}
+.tl{font-size:12px;font-weight:500;background:var(--soft);border-color:transparent;padding:3px 10px}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.steps button{border-radius:14px;font-size:14px}
+.steps button:hover{background:var(--soft)}
+.steps button i{font-family:inherit;font-size:13px;font-weight:600;border-color:var(--fieldb)}
+.steps .done i{background:light-dark(#dbeafe,#172554);color:var(--blue);border-color:transparent}
+.steps .cur{background:light-dark(#eff6ff,#172554);color:light-dark(#1e40af,#bfdbfe)}
+.steps .cur i{background:var(--blue);color:light-dark(#fff,#0f172a);border-color:var(--blue)}
+.src{font-size:12px;padding:0 4px}
+
+</style>
+</body>
+</html>

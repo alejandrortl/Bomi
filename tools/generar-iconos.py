@@ -13,7 +13,7 @@ raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ttf = os.path.join(base, 'MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf')
 nombres = [l.split()[0] for l in open(os.path.join(base, 'MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].codepoints'))]
 src = ''
-for f in [raiz + '/index.html'] + glob.glob(raiz + '/js/**/*.js', recursive=True):
+for f in [raiz + '/index.html', raiz + '/conductos.html'] + glob.glob(raiz + '/js/**/*.js', recursive=True):
     src += open(f, encoding='utf8').read() + '\n'
 palabras = set(re.findall(r'[a-z][a-z0-9_]*', src))
 usados = {n for n in nombres if n in palabras}
