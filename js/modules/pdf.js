@@ -6,7 +6,7 @@
     'use strict';
     const A4 = [595.28, 841.89];
     const MARGEN = 42;
-    const GRIS = [0.28, 0.33, 0.41], NEGRO = [0.06, 0.09, 0.16], LINEA = [0.8, 0.84, 0.88], CABECERA = [0.89, 0.91, 0.94], VERDE = [0.02, 0.59, 0.41], NARANJA = [0.98, 0.45, 0.09], BLANCO = [1, 1, 1];
+    const GRIS = [0.28, 0.33, 0.41], NEGRO = [0.06, 0.09, 0.16], LINEA = [0.8, 0.84, 0.88], CABECERA = [0.89, 0.91, 0.94], VERDE = [0.02, 0.59, 0.41], NARANJA = [0.98, 0.45, 0.09], BLANCO = [1, 1, 1], AZUL = [0.145, 0.388, 0.922];
     let cacheEmpresa = null;
 
     // ---------- Empresa (logotipo y datos) ----------
@@ -128,27 +128,38 @@
             return { img, w: img.width * k, h: img.height * k };
         }
 
-        // Cabecera de empresa (logotipo + datos)
+        // Cabecera de empresa: barra azul fina arriba; logotipo, nombre y CIF a la izquierda;
+        // dirección, teléfono y email a la derecha; debajo, línea gris con un tramo azul.
         {
             const d = emp.datos || {};
             const nombre = d.nombre_fiscal || (document.getElementById('header-app-title')?.textContent || '').trim();
-            const datos = [d.cif ? 'CIF/NIF: ' + d.cif : '', d.direccion || '', d.telefono ? 'Tel.: ' + d.telefono : '', d.email || ''].filter(Boolean);
+            const cif = d.cif ? 'CIF ' + d.cif : '';
+            const derecha = [d.direccion || '', d.telefono ? 'Tel. ' + d.telefono : '', d.email || ''].filter(Boolean);
+            const T = 52; // tamaño máximo del logotipo
             let logo = null;
-            if (emp.logo) { try { logo = await imagen(emp.logo, 64, 64); } catch (e) { logo = null; } }
-            if (logo || nombre || datos.length) {
-                const x0 = MARGEN + (logo ? logo.w + 14 : 0);
-                const ancho = A4[0] - MARGEN - x0;
-                const bloque = [];
-                if (nombre) lineas(nombre, fB, 14, ancho).forEach((l) => bloque.push([l, fB, 14, NEGRO, 17]));
-                datos.forEach((s) => lineas(s, fN, 9, ancho).forEach((l) => bloque.push([l, fN, 9, GRIS, 12])));
-                const hTexto = bloque.reduce((a, b) => a + b[4], 0);
-                const hCab = Math.max(logo ? logo.h : 0, hTexto);
-                if (logo) page.drawImage(logo.img, { x: MARGEN, y: y - logo.h - (hCab - logo.h) / 2, width: logo.w, height: logo.h });
-                let ty = y - (hCab - hTexto) / 2;
-                bloque.forEach(([s, f, t, c, h]) => { ty -= h; texto(s, x0, ty + (h - t) * 0.5 + 1, f, t, c); });
-                y -= hCab + 8;
-                page.drawLine({ start: { x: MARGEN, y }, end: { x: A4[0] - MARGEN, y }, thickness: 1.5, color: col(NEGRO) });
-                y -= 18;
+            if (emp.logo) { try { logo = await imagen(emp.logo, T, T); } catch (e) { logo = null; } }
+            page.drawRectangle({ x: 0, y: A4[1] - 6, width: A4[0], height: 6, color: col(AZUL) });
+            if (logo || nombre || cif || derecha.length) {
+                const anchoDer = derecha.length ? 190 : 0;
+                const xNom = MARGEN + (logo ? T + 14 : 0);
+                const anchoNom = A4[0] - MARGEN - xNom - (anchoDer ? anchoDer + 16 : 0);
+                const lNom = nombre ? lineas(nombre, fB, 16, anchoNom) : [];
+                const lCif = cif ? lineas(cif, fN, 9, anchoNom) : [];
+                const lDer = []; derecha.forEach((s) => lineas(s, fN, 9, anchoDer).forEach((l) => lDer.push(l)));
+                const hIzq = lNom.length * 19 + lCif.length * 13;
+                const hDer = lDer.length * 12.5;
+                const hCont = Math.max(logo ? T : 0, hIzq, hDer);
+                const top = y;
+                if (logo) page.drawImage(logo.img, { x: MARGEN + (T - logo.w) / 2, y: top - (hCont - T) / 2 - T + (T - logo.h) / 2, width: logo.w, height: logo.h });
+                let ty = top - (hCont - hIzq) / 2;
+                lNom.forEach((l) => { ty -= 19; texto(l, xNom, ty + 4, fB, 16, NEGRO); });
+                lCif.forEach((l) => { ty -= 13; texto(l, xNom, ty + 2, fN, 9, GRIS); });
+                let ry = top - (hCont - hDer) / 2;
+                lDer.forEach((l) => { ry -= 12.5; texto(l, A4[0] - MARGEN - fN.widthOfTextAtSize(l, 9), ry + 3, fN, 9, GRIS); });
+                y = top - hCont - 10;
+                page.drawRectangle({ x: MARGEN, y: y - 2, width: 70, height: 3, color: col(AZUL) });
+                page.drawLine({ start: { x: MARGEN + 70, y: y - 0.5 }, end: { x: A4[0] - MARGEN, y: y - 0.5 }, thickness: 0.8, color: col(LINEA) });
+                y -= 22;
             }
         }
 
