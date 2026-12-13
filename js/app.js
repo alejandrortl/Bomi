@@ -133,12 +133,31 @@
     if (itemConductos) itemConductos.addEventListener('click', () => abrirVistaCuenta(document.getElementById('view-conductos'), () => window.BomiConductos && window.BomiConductos.abrir()));
     window.addEventListener('perfilActualizado', actualizarNombreHeader);
     window.addEventListener('empleadosActualizados', () => { actualizarNombreHeader(); loadOperariosList(); });
-    window.addEventListener('empresaActualizada', (e) => { if (headerAppTitle && e.detail && e.detail.nombre) headerAppTitle.textContent = e.detail.nombre; });
+    window.addEventListener('empresaActualizada', (e) => {
+        if (headerAppTitle && e.detail && e.detail.nombre) headerAppTitle.textContent = e.detail.nombre;
+        guardarSplash(e.detail && e.detail.nombre);
+    });
 
     async function cargarNombreEmpresa() {
         if (!headerAppTitle) return;
         const { data } = await supabaseClient.from('configuracion_empresa').select('nombre_fiscal').limit(1).single();
         if (data && data.nombre_fiscal) headerAppTitle.textContent = data.nombre_fiscal;
+        guardarSplash(data && data.nombre_fiscal);
+    }
+
+    // Copia en el móvil del logo y el nombre para la pantalla de carga (index.html, #bomi-splash):
+    // así sale al momento y también sin conexión.
+    async function guardarSplash(nombre) {
+        try {
+            const previo = JSON.parse(localStorage.getItem('bomi_splash') || '{}') || {};
+            const datos = { nombre: nombre || previo.nombre || '', logo: previo.logo || '' };
+            const r = await fetch('/api/icono?size=512&tipo=any', { cache: 'no-cache' });
+            if (r.ok) {
+                const blob = await r.blob();
+                datos.logo = await new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(blob); });
+            }
+            localStorage.setItem('bomi_splash', JSON.stringify(datos));
+        } catch (e) { /* es solo para la pantalla de carga */ }
     }
 
     function actualizarNombreHeader() {

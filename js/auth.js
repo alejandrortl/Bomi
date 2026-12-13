@@ -226,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         window.dispatchEvent(new CustomEvent('userLoggedIn'));
+        if (window.ocultarSplash) window.ocultarSplash();
     }
 
     if (btnLogout) {
@@ -246,5 +247,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    checkExistingSession();
+    // Pase lo que pase (sesión, sin sesión, error), al terminar se quita la pantalla de carga.
+    checkExistingSession().catch(() => {}).finally(() => { if (window.ocultarSplash) window.ocultarSplash(); });
 });
