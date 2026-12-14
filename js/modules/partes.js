@@ -664,6 +664,15 @@
                 <label for="par-obra" class="text-xs font-medium">Obra</label>
                 <input id="par-obra" type="text" required autocomplete="off" value="${esc(p?.obra)}" placeholder="Elige una obra del cliente o escribe una nueva" class="${INPUT}">
             </div>
+            <!-- Enlace de Google Maps: al pegarlo se rellenan dirección y localidad (igual que en la tarea del Diario, ver api/maps.js) -->
+            <div class="flex flex-col gap-1">
+                <label for="par-maps" class="text-xs font-medium">Enlace de Google Maps (opcional)</label>
+                <div class="flex gap-2">
+                    <input id="par-maps" type="text" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace que te han enviado" class="min-w-0 flex-1 bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm">
+                    <button type="button" data-accion="pegar-maps" class="shrink-0 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-3 rounded-full text-sm font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">content_paste</span> Pegar</button>
+                </div>
+                <p id="par-maps-estado" class="hidden text-xs"></p>
+            </div>
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="par-direccion" class="text-xs font-medium">Dirección</label><input id="par-direccion" type="text" autocomplete="off" placeholder="Busca la obra por dirección" value="${esc(p?.direccion)}" class="${INPUT} read-only:opacity-70"></div>
                 <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="par-localidad" class="text-xs font-medium">Localidad</label><input id="par-localidad" type="text" autocomplete="off" value="${esc(p?.localidad)}" class="${INPUT} read-only:opacity-70"></div>
@@ -736,6 +745,62 @@
         }
         const dle = document.getElementById('par-operarios-dl');
         if (dle) dle.innerHTML = empleados.map((e) => `<option value="${esc(e.nombre)}"></option>`).join('');
+    }
+
+    // ENLACE DE GOOGLE MAPS en el parte -> dirección y localidad (mismo servicio que la tarea del Diario y la obra: api/maps.js)
+    let mapsUltimo = '';
+    let mapsTimer = null;
+    function estadoMaps(texto, tipo) {
+        const p = document.getElementById('par-maps-estado');
+        if (!p) return;
+        p.textContent = texto || '';
+        p.classList.toggle('hidden', !texto);
+        p.classList.remove('text-red-600', 'dark:text-red-400', 'text-amber-600', 'dark:text-amber-400', 'text-slate-500', 'dark:text-slate-400', 'text-green-600', 'dark:text-green-400');
+        const color = { error: ['text-red-600', 'dark:text-red-400'], aviso: ['text-amber-600', 'dark:text-amber-400'], ok: ['text-green-600', 'dark:text-green-400'] }[tipo] || ['text-slate-500', 'dark:text-slate-400'];
+        p.classList.add(...color);
+    }
+    async function leerMaps(texto) {
+        texto = String(texto || '').trim();
+        if (!texto || texto === mapsUltimo) return;
+        if (!/https?:\/\//i.test(texto)) { estadoMaps('Eso no parece un enlace. Copia el enlace de Google Maps y vuelve a pegarlo.', 'error'); return; }
+        const inDir = document.getElementById('par-direccion');
+        const inLoc = document.getElementById('par-localidad');
+        if (inDir.readOnly) { estadoMaps('La obra elegida ya tiene su dirección. Si es otro sitio, escribe una obra nueva y vuelve a pegar el enlace.', 'aviso'); return; }
+        mapsUltimo = texto;
+        if (navigator.onLine === false) { estadoMaps('Sin conexión: escribe la dirección a mano o inténtalo cuando haya señal.', 'error'); mapsUltimo = ''; return; }
+        estadoMaps('Buscando la dirección...');
+        const form = modo;
+        try {
+            const r = await fetch('/api/maps?texto=' + encodeURIComponent(texto));
+            const d = await r.json().catch(() => ({}));
+            if (modo !== form || !document.getElementById('par-maps') || mapsUltimo !== texto) return; // ventana cerrada o enlace cambiado
+            if (!r.ok) throw new Error(d.error || 'No se pudo leer el enlace.');
+            if (!d.direccion && !d.localidad) throw new Error('No he podido sacar la dirección de ese enlace. Escríbela a mano.');
+            // Si el enlace es de un negocio y la obra está vacía, se propone su nombre como obra.
+            const inObra = document.getElementById('par-obra');
+            if (d.nombre && inObra && !inObra.value.trim()) { inObra.value = d.nombre; sincronizar('obra'); }
+            if (inDir.readOnly) { estadoMaps('Esa obra ya existe: se usan su dirección y localidad.', 'ok'); return; }
+            if (d.direccion) inDir.value = d.direccion;
+            if (d.localidad) inLoc.value = d.localidad;
+            if (d.aproximada) estadoMaps('Dirección rellenada. Repásala: es la más cercana al punto del mapa.', 'aviso');
+            else estadoMaps('Dirección y localidad rellenadas.', 'ok');
+        } catch (ex) {
+            mapsUltimo = '';
+            estadoMaps(ex && ex.message && !/fetch|network/i.test(ex.message) ? ex.message : 'No se pudo leer el enlace. Escribe la dirección a mano.', 'error');
+        }
+    }
+    async function pegarMaps() {
+        const inp = document.getElementById('par-maps');
+        if (!inp) return;
+        try {
+            const t = await navigator.clipboard.readText();
+            if (!t || !t.trim()) throw new Error('vacío');
+            inp.value = t.trim();
+            leerMaps(inp.value);
+        } catch (e) {
+            inp.focus();
+            estadoMaps('No he podido leer lo copiado. Mantén pulsado en la casilla y elige «Pegar».', 'aviso');
+        }
     }
 
     function sincronizar(origen) {
@@ -1017,6 +1082,7 @@
             firma = { url: p ? await cargarFirma(p.id) : '', quitada: false, cambiada: false };
         } catch (ex) { alert('No se pudieron cargar los datos: ' + mensajeError(ex)); return; }
         modo = m; actual = p; obraAutorrellena = false; union = null;
+        clearTimeout(mapsTimer); mapsUltimo = '';
         document.getElementById('form-parte').innerHTML = htmlFormulario(p);
         mostrarModal(m === 'nuevo' ? 'Nuevo parte' : 'Editar parte');
         actualizarDatalists();
@@ -1430,6 +1496,7 @@
                 fs[fs.length - 1].querySelector('[data-campo=cantidad]').focus();
             } else if (a === 'quitar-material') btn.closest('[data-material]').remove();
             else if (a === 'dictar') alternarDictado();
+            else if (a === 'pegar-maps') pegarMaps();
             else if (a === 'firmar') {
                 if (firmaChoca()) {
                     BomiDialogo.confirmar('Ese parte ya tiene la firma del cliente.\n\nSi añades una firma, se creará un parte nuevo en vez de añadirlo a ese. ¿Continuar?', { aceptar: 'Continuar' }).then((ok) => {
@@ -1450,6 +1517,13 @@
             const t = e.target;
             if (t.id === 'par-cliente') sincronizar('cliente');
             else if (t.id === 'par-obra') sincronizar('obra');
+            else if (t.id === 'par-maps') {
+                if (e.type !== 'input') return;
+                clearTimeout(mapsTimer);
+                const v = t.value;
+                if (!v.trim()) { mapsUltimo = ''; estadoMaps(''); return; }
+                mapsTimer = setTimeout(() => leerMaps(v), 400);
+            }
             else if (t.id === 'par-fecha' || t.id === 'par-fuera') avisarUnion();
             else if (t.dataset && (t.dataset.campo === 'nombre' || t.dataset.campo === 'horas')) { if (union && union.eleccion === 'unir') pintarUnion(); }
             else if (t.dataset && t.dataset.campo === 'material') materialCambiado(t);
