@@ -111,6 +111,7 @@
                 <div id="dropdown-menu-perfil" class="hidden absolute right-0 mt-2 w-56 max-w-[calc(100vw-1rem)] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-xl py-2 z-50 flex-col">
                     <button id="menu-item-perfil" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">person</span> Mi Perfil</button>
                     <button id="menu-item-empleados" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">group</span> Empleados <span id="badge-empleados" class="hidden ml-auto text-xs bg-red-600 text-white min-w-5 px-1.5 py-0.5 rounded-full text-center"></span></button>
+                    <button id="menu-item-agenda" class="hidden w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 items-center gap-2"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Agenda</button>
                     <button id="menu-item-conductos" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">hvac</span> Taller de conductos</button>
                     <button id="menu-item-empresa" class="hidden w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 items-center gap-2"><span class="material-symbols-outlined text-[18px]">business</span> Logotipo y empresa</button>
                     <button id="menu-item-almacenamiento" class="hidden w-full text-left px-4 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-zinc-800 items-center gap-2"><span class="material-symbols-outlined text-[18px]">cloud</span> Almacenamiento</button>
@@ -161,9 +162,13 @@
                     <span class="material-symbols-outlined text-slate-400 mr-2">search</span>
                     <input type="text" id="search-tareas" aria-label="Buscar tareas" placeholder="Buscar cliente, obra, dirección, fecha, operario, notas..." class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400">
                 </div>
-                <div class="flex gap-1 bg-slate-100 dark:bg-zinc-800 rounded-full p-1" role="group" aria-label="Qué tareas ver">
+                <div class="flex gap-2 items-center">
+                <div class="flex-1 flex gap-1 bg-slate-100 dark:bg-zinc-800 rounded-full p-1" role="group" aria-label="Qué tareas ver">
                     <button type="button" data-filtro-diario="todas" class="flex-1 py-2 rounded-full text-sm font-medium">Todas las tareas</button>
                     <button type="button" data-filtro-diario="mias" class="flex-1 py-2 rounded-full text-sm font-medium">Mis tareas</button>
+                </div>
+                <!-- Agenda: solo Admin y SuperAdmin -->
+                <button type="button" id="btn-diario-agenda" aria-label="Abrir la agenda" class="hidden shrink-0 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-3 py-2 rounded-full text-sm font-medium items-center gap-1"><span class="material-symbols-outlined text-[18px]">calendar_month</span><span class="hidden min-[380px]:inline">Agenda</span></button>
                 </div>
                 <!-- Día de la agenda: flechas para pasar de día con un toque y botón para volver a hoy -->
                 <div class="flex items-center gap-1 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm">
@@ -194,6 +199,15 @@
             </div>
             <form id="form-tarea" class="flex flex-col gap-4 p-6 overflow-y-auto">
                 <input type="hidden" id="edit-tarea-id" value="">
+                <!-- Tipo de tarea (solo Admin y SuperAdmin; para el resto siempre es «Trabajo»). Ver js/modules/agenda.js -->
+                <div id="tarea-tipo-bloque" class="hidden flex-col gap-1">
+                    <span class="text-xs font-medium">Tipo</span>
+                    <div class="flex gap-1 bg-slate-100 dark:bg-zinc-800 rounded-full p-1" role="group" aria-label="Tipo de tarea">
+                        <button type="button" data-tipo-tarea="trabajo" class="flex-1 py-2 rounded-full text-sm font-medium flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]">construction</span>Trabajo</button>
+                        <button type="button" data-tipo-tarea="cita" class="flex-1 py-2 rounded-full text-sm font-medium flex items-center justify-center gap-1"><span class="material-symbols-outlined text-[18px]">phone_in_talk</span>Pedir cita</button>
+                    </div>
+                    <p id="tarea-tipo-ayuda" class="text-xs text-slate-500"></p>
+                </div>
                 <div class="flex gap-4 flex-col sm:flex-row">
                     <div class="flex flex-col gap-1 flex-1"><label for="tarea-cliente" class="text-xs font-medium">Cliente</label><input type="text" id="tarea-cliente" autocomplete="off" required class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
                     <div class="flex flex-col gap-1 flex-1"><label for="tarea-obra" class="text-xs font-medium">Obra</label><input type="text" id="tarea-obra" autocomplete="off" required class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
@@ -213,8 +227,16 @@
                 </div>
                 <p id="tarea-hint" class="hidden text-xs text-slate-500 bg-slate-100 dark:bg-zinc-800 rounded-xl p-3"></p>
                 <div class="flex gap-4 flex-col sm:flex-row">
-                    <div class="flex flex-col gap-1 flex-1"><label for="tarea-operario" class="text-xs font-medium">Operario Asignado</label><select id="tarea-operario" class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"><option value="">Sin asignar (asignar más tarde)</option></select></div>
-                    <div class="flex flex-col gap-1 flex-1"><label for="tarea-fecha" class="text-xs font-medium">Fecha</label><input type="date" id="tarea-fecha" required class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
+                    <div id="tarea-operario-bloque" class="flex flex-col gap-1 flex-1"><label for="tarea-operario" class="text-xs font-medium">Operario Asignado</label><select id="tarea-operario" class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"><option value="">Sin asignar (asignar más tarde)</option></select></div>
+                    <div class="flex gap-2 flex-1">
+                        <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="tarea-fecha" id="tarea-fecha-label" class="text-xs font-medium">Fecha</label><input type="date" id="tarea-fecha" required class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
+                        <div id="tarea-hora-bloque" class="flex flex-col gap-1 w-28 shrink-0"><label for="tarea-hora" class="text-xs font-medium">Hora (opcional)</label><input type="time" id="tarea-hora" class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
+                    </div>
+                </div>
+                <!-- Solo en «Pedir cita»: con quién hablar para concertarla -->
+                <div id="tarea-cita-bloque" class="hidden gap-4 flex-col sm:flex-row">
+                    <div class="flex flex-col gap-1 flex-1"><label for="tarea-cita-telefono" class="text-xs font-medium">Teléfono del cliente</label><input type="tel" inputmode="tel" id="tarea-cita-telefono" maxlength="20" autocomplete="off" placeholder="Para llamar o WhatsApp" class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
+                    <div class="flex flex-col gap-1 flex-1"><label for="tarea-cita-email" class="text-xs font-medium">Email (opcional)</label><input type="email" inputmode="email" id="tarea-cita-email" maxlength="120" autocomplete="off" class="bg-slate-50 dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 rounded-xl p-3 text-sm"></div>
                 </div>
                 <!-- Lista de trabajos con casilla: el operario los marca al hacerlos; al crear el parte pasan solo los hechos -->
                 <div class="flex flex-col gap-2 border-t border-slate-200 dark:border-zinc-800 pt-4">
@@ -294,6 +316,8 @@
         <section id="view-perfil" class="hidden flex-col gap-4 max-w-lg mx-auto w-full"></section>
         <section id="view-empresa" class="hidden flex-col gap-4 max-w-lg mx-auto w-full"></section>
         <section id="view-almacenamiento" class="hidden flex-col gap-4 max-w-lg mx-auto w-full"></section>
+        <!-- Agenda (solo Admin y SuperAdmin): la construye js/modules/agenda.js con las tareas del Diario -->
+        <section id="view-agenda" class="hidden flex-col gap-4 max-w-4xl mx-auto w-full"></section>
         <!-- Taller de conductos: la web de Alex (conductos.html) dentro de la app; la coloca js/modules/conductos.js -->
         <section id="view-conductos" class="hidden flex-col gap-3">
             <h2 class="text-lg font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-blue-600">hvac</span> Taller de conductos</h2>
@@ -343,6 +367,7 @@
     <script src="js/modules/tutorial.js"></script>
     <script src="js/modules/midia.js"></script>
     <script src="js/modules/conductos.js"></script>
+    <script src="js/modules/agenda.js"></script>
     <script src="js/app.js"></script>
     <script src="js/modules/atras.js"></script>
 </body>

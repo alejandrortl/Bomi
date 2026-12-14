@@ -27,6 +27,7 @@
     const headerAppTitle = document.getElementById('header-app-title');
 
     let allTareas = [];
+    const esAdminT = () => ['admin', 'superadmin'].includes(String((window.currentUserProfile || {}).rol ?? '').trim().toLowerCase());
     let tareasCargadas = false;
     let allClientesCompletos = [];
     let allOperarios = [];
@@ -59,7 +60,7 @@
     if(filtroFechaDiario) filtroFechaDiario.value = getTodayLocalString();
 
     function hideAllViews() {
-        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-almacenamiento'), document.getElementById('view-conductos')].forEach(v => {
+        [viewMiDia, viewTaskList, viewFormTarea, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, document.getElementById('view-mensajes'), viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-almacenamiento'), document.getElementById('view-conductos'), document.getElementById('view-agenda')].forEach(v => {
             if (v) { v.classList.add('hidden'); v.classList.remove('flex'); }
         });
         [navMiDia, navHome, navPartes, navBitacora, navMateriales, navClientes, navEmpleados].forEach(nav => {
@@ -131,6 +132,12 @@
     // Taller de conductos (para todos): guía para fabricar conductos, en js/modules/conductos.js
     const itemConductos = document.getElementById('menu-item-conductos');
     if (itemConductos) itemConductos.addEventListener('click', () => abrirVistaCuenta(document.getElementById('view-conductos'), () => window.BomiConductos && window.BomiConductos.abrir()));
+    // Agenda (solo Admin y SuperAdmin): las tareas del Diario por semana y día, con las citas por pedir (js/modules/agenda.js)
+    const abrirAgenda = () => abrirVistaCuenta(document.getElementById('view-agenda'), () => window.BomiAgenda && window.BomiAgenda.abrir());
+    const itemAgenda = document.getElementById('menu-item-agenda');
+    if (itemAgenda) itemAgenda.addEventListener('click', abrirAgenda);
+    const btnDiarioAgenda = document.getElementById('btn-diario-agenda');
+    if (btnDiarioAgenda) btnDiarioAgenda.addEventListener('click', abrirAgenda);
     window.addEventListener('perfilActualizado', actualizarNombreHeader);
     window.addEventListener('empleadosActualizados', () => { actualizarNombreHeader(); loadOperariosList(); });
     window.addEventListener('empresaActualizada', (e) => {
@@ -184,6 +191,11 @@
             empresaItem.classList.toggle('hidden', !admin);
             empresaItem.classList.toggle('flex', admin);
         }
+        const adminAgenda = esAdminT();
+        ['menu-item-agenda', 'btn-diario-agenda'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) { el.classList.toggle('hidden', !adminAgenda); el.classList.toggle('flex', adminAgenda); }
+        });
         const almacenItem = document.getElementById('menu-item-almacenamiento');
         if (almacenItem) {
             const superAdmin = (window.currentUserProfile ? (window.currentUserProfile.rol || '').trim().toLowerCase() : '') === 'superadmin';
@@ -241,6 +253,8 @@
         sel.value = actual || '';
     }
 
+    // «10:30:00» → «10:30» (la hora es opcional en todas las tareas)
+    const horaCorta = (h) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '')); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
     function fechaES(iso) {
         const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
         return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || '');
@@ -666,6 +680,52 @@
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pararDictadoT(); });
 
+    // ---------- Tipo de tarea: «Trabajo» o «Pedir cita» (lo eligen Admin y SuperAdmin; para el resto, siempre Trabajo) ----------
+    // Pedir cita: hay que llamar al cliente para quedar (p. ej. cambio de filtros de aire u ósmosis). No lleva operario
+    // ni día fijo (como mucho «llamar a partir del»). Sale en «Citas por pedir» de la Agenda hasta que se cierra la cita:
+    // entonces pasa a Trabajo con su día y ya se le asigna operario.
+    let tipoTarea = 'trabajo';
+    const AYUDA_TIPO = {
+        trabajo: 'Un trabajo o presupuesto con su día. Si le asignas operario, le sale en su Diario.',
+        cita: 'Hay que llamar al cliente para quedar. Sale arriba en la Agenda, en «Citas por pedir», con botones para llamar, WhatsApp y email.',
+    };
+    function telefonoDeContactos() {
+        const k = contactosDeTarea({ cliente: document.getElementById('tarea-cliente').value, obra: document.getElementById('tarea-obra').value }).find((x) => x.telefono);
+        return k ? k.telefono : '';
+    }
+    function rellenarTelefonoCita() {
+        const inp = document.getElementById('tarea-cita-telefono');
+        if (tipoTarea === 'cita' && inp && !inp.value.trim()) inp.value = telefonoDeContactos();
+    }
+    function setTipoTarea(tipo) {
+        tipoTarea = tipo === 'cita' ? 'cita' : 'trabajo';
+        const cita = tipoTarea === 'cita';
+        const $t = (id) => document.getElementById(id);
+        const bloque = $t('tarea-tipo-bloque');
+        if (bloque) { const ver = esAdminT(); bloque.classList.toggle('hidden', !ver); bloque.classList.toggle('flex', ver); }
+        document.querySelectorAll('#form-tarea [data-tipo-tarea]').forEach((b) => {
+            const act = b.dataset.tipoTarea === tipoTarea;
+            b.className = 'flex-1 py-2 rounded-full text-sm font-medium flex items-center justify-center gap-1 transition-colors ' + (act ? (cita ? 'bg-amber-500 text-white' : 'bg-blue-600 text-white') : 'text-slate-600 dark:text-slate-300');
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+        });
+        if ($t('tarea-tipo-ayuda')) $t('tarea-tipo-ayuda').textContent = AYUDA_TIPO[tipoTarea];
+        if ($t('tarea-operario-bloque')) $t('tarea-operario-bloque').classList.toggle('hidden', cita);
+        if ($t('tarea-hora-bloque')) $t('tarea-hora-bloque').classList.toggle('hidden', cita);
+        const cb = $t('tarea-cita-bloque');
+        if (cb) { cb.classList.toggle('hidden', !cita); cb.classList.toggle('flex', cita); }
+        if ($t('tarea-fecha-label')) $t('tarea-fecha-label').textContent = cita ? 'Llamar a partir del (opcional)' : 'Fecha';
+        if ($t('tarea-fecha')) $t('tarea-fecha').required = !cita;
+        rellenarTelefonoCita();
+    }
+    document.querySelectorAll('#form-tarea [data-tipo-tarea]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.tipoTarea === tipoTarea) return;
+        const fechaIn = document.getElementById('tarea-fecha');
+        // De cita a trabajo hace falta un día: si no había, se propone hoy.
+        if (b.dataset.tipoTarea === 'trabajo' && fechaIn && !fechaIn.value) fechaIn.value = getTodayLocalString();
+        setTipoTarea(b.dataset.tipoTarea);
+    }));
+    ['tarea-obra', 'tarea-cliente'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('change', rellenarTelefonoCita); });
+
     if (fabNewTask) {
         fabNewTask.addEventListener('click', () => {
             document.getElementById('form-tarea-title').textContent = "Nueva Tarea";
@@ -678,6 +738,7 @@
             limpiarMapsTarea();
             setSubEditor(null);
             sincronizarTarea('inicio');
+            setTipoTarea('trabajo');
             // Se abre como ventana encima de la pantalla actual (igual que Partes, Bitácora y Materiales)
             viewFormTarea.classList.remove('hidden');
             viewFormTarea.classList.add('flex');
@@ -700,7 +761,7 @@
         pararDictadoT();
         viewFormTarea.classList.add('hidden'); viewFormTarea.classList.remove('flex');
         // Si debajo no queda ninguna pantalla (se abrió desde otro sitio), se vuelve como con Cancelar
-        const debajo = [viewTaskList, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-mensajes')].some((v) => v && !v.classList.contains('hidden'));
+        const debajo = [viewTaskList, viewDetalleTarea, viewPartes, viewBitacora, viewMateriales, viewClientes, viewEmpleados, viewPerfil, viewEmpresa, document.getElementById('view-mensajes'), document.getElementById('view-agenda')].some((v) => v && !v.classList.contains('hidden'));
         if (!debajo) salirTarea(); else volverA = null;
     }
     document.getElementById('btn-cerrar-form-tarea').addEventListener('click', cerrarFormTarea);
@@ -765,7 +826,8 @@
         const editId = document.getElementById('edit-tarea-id').value;
 
         const username = window.currentUserProfile ? nombreOperario(window.currentUserProfile) || 'Usuario' : 'Usuario';
-        const operarioNombre = document.getElementById('tarea-operario').value.trim();
+        const esCita = tipoTarea === 'cita';
+        const operarioNombre = esCita ? '' : document.getElementById('tarea-operario').value.trim();
         const itemOriginal = editId ? allTareas.find(t => t.id === editId) : null;
         const operario = allOperarios.find(op => nombreOperario(op) === operarioNombre);
         const mantieneOperario = !!itemOriginal && itemOriginal.operario_asignado === operarioNombre;
@@ -780,10 +842,19 @@
             cliente: cName, obra: oName, direccion: dName, localidad: lName,
             operario_asignado: operarioNombre || null,
             operario_username: !operarioNombre ? null : (operario ? operario.username : itemOriginal.operario_username),
-            fecha: document.getElementById('tarea-fecha').value,
+            fecha: document.getElementById('tarea-fecha').value || null,
             notas,
             dibujo_url: dibujoUrl
         };
+        // Agenda: tipo, hora y contacto de la cita. Solo se envían si hacen falta (así, sin la migración de la agenda,
+        // las tareas de siempre se siguen guardando).
+        const hora = esCita ? '' : (document.getElementById('tarea-hora').value || '');
+        if (esCita || (itemOriginal && itemOriginal.tipo)) tareaData.tipo = tipoTarea;
+        if (hora || (itemOriginal && itemOriginal.hora)) tareaData.hora = hora || null;
+        if (esCita || (itemOriginal && (itemOriginal.cita_telefono || itemOriginal.cita_email))) {
+            tareaData.cita_telefono = document.getElementById('tarea-cita-telefono').value.trim() || null;
+            tareaData.cita_email = document.getElementById('tarea-cita-email').value.trim() || null;
+        }
         // Lista de trabajos (solo se envía si hay o había lista: así las tareas sin lista no dependen de la columna nueva).
         const subtareas = subEdit.map((x) => ({ ...x, texto: String(x.texto || '').trim() })).filter((x) => x.texto);
         if (subtareas.length || listaSub(itemOriginal).length) {
@@ -836,7 +907,7 @@
                 tareaData.completada = false;
                 pasos.push({ k: 'insert', tabla: 'tareas', deshacer: true, filas: [{ id: tareaId, ...tareaData }] });
                 if (avisoDatos) pasos.push({ k: 'gancho', nombre: 'tarea-aviso', datos: avisoDatos });
-                const r = await O.guardar({ tipo: 'diario', etiqueta: `Tarea del ${fechaES(tareaData.fecha)} · ${cName} · ${oName}`, pasos, clientes: creados, pdf: pdfTarea() });
+                const r = await O.guardar({ tipo: 'diario', etiqueta: `${esCita ? 'Cita por pedir' : 'Tarea del ' + fechaES(tareaData.fecha)} · ${cName} · ${oName}`, pasos, clientes: creados, pdf: pdfTarea() });
                 dibujoPend = null;
                 if (r.estado === 'enviado') {
                     if (creados) window.dispatchEvent(new CustomEvent('clientesActualizados'));
@@ -1015,6 +1086,8 @@
         };
         let filtradas = allTareas.filter(t => {
             if (soloMias && !esMiaTarea(t)) return false;
+            // Las citas por pedir no son de ningún día: están en la Agenda (en el buscador sí salen).
+            if (t.tipo === 'cita' && searchTxt === '') return false;
             const tFecha = t.fecha ? t.fecha.split('T')[0] : '';
             if (searchTxt === '') {
                 if (tFecha !== fechaSelect && !esArrastrada(t)) return false;
@@ -1036,9 +1109,60 @@
             const aa = pend(a), ab = pend(b);
             if (aa !== ab) return aa ? -1 : 1;
             if (aa && ab) return desdeDe(a) < desdeDe(b) ? -1 : desdeDe(a) > desdeDe(b) ? 1 : 0;
-            return 0;
+            // Las que tienen hora, por orden de hora; las que no, detrás.
+            const ha = horaCorta(a.hora) || '99', hb = horaCorta(b.hora) || '99';
+            return ha < hb ? -1 : ha > hb ? 1 : 0;
         });
         return { filtradas, esArrastrada, fechaOrden };
+    }
+
+    const ETIQUETA_CITA = '<span class="inline-flex items-center self-start gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" data-tipo-cita="1"><span class="material-symbols-outlined text-[14px]">phone_in_talk</span>Pedir cita</span>';
+
+    // ---- Enlaces para pedir la cita: llamar, WhatsApp y email (con un mensaje ya escrito) ----
+    function telefonoCita(t) {
+        if (t && t.cita_telefono) return String(t.cita_telefono).trim();
+        const k = contactosDeTarea(t || {}).find((x) => x.telefono);
+        return k ? k.telefono : '';
+    }
+    // WhatsApp necesita el número con prefijo de país: un móvil o fijo español de 9 cifras lleva el 34 delante.
+    function numeroWhatsApp(tel) {
+        let d = String(tel || '').trim();
+        const mas = d.startsWith('+');
+        d = d.replace(/\D/g, '');
+        if (!mas && d.startsWith('00')) d = d.slice(2);
+        else if (!mas && d.length === 9) d = '34' + d;
+        return d;
+    }
+    function textoCita(t) {
+        const empresa = (headerAppTitle && headerAppTitle.textContent.trim()) || '';
+        const que = (listaSub(t).map((x) => x.texto).join(', ') || String(t.notas || '').split('\n')[0] || '').trim();
+        const donde = [t.obra, t.direccion, t.localidad].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
+        return `Hola, le escribimos${empresa ? ' de ' + empresa : ''} para concertar una cita${que ? ' para ' + que : ''}${donde ? ' en ' + donde : ''}. ¿Qué día le viene bien?`;
+    }
+    function enlacesCita(t) {
+        const tel = telefonoCita(t);
+        const wa = numeroWhatsApp(tel);
+        const asunto = 'Cita' + (t.obra ? ' · ' + t.obra : t.cliente ? ' · ' + t.cliente : '');
+        return {
+            telefono: tel,
+            llamar: tel ? telHrefT(tel) : '',
+            whatsapp: wa.length >= 8 ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(textoCita(t)) : '',
+            email: t.cita_email ? 'mailto:' + encodeURIComponent(String(t.cita_email).trim()).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(textoCita(t)) : '',
+        };
+    }
+    // Botones Llamar / WhatsApp / Email (los que no tienen dato salen apagados) y, para Admin y SuperAdmin, «Cita cerrada».
+    function botonesCitaHtml(t, conCerrar) {
+        const e = enlacesCita(t);
+        const base = 'text-sm px-3 py-2 rounded-full font-medium inline-flex items-center gap-1.5';
+        const btn = (href, icono, txt, color, nuevaPestana) => href
+            ? `<a href="${escT(href)}" ${nuevaPestana ? 'target="_blank" rel="noopener noreferrer"' : ''} onclick="event.stopPropagation()" class="${base} ${color}"><span class="material-symbols-outlined text-[18px]">${icono}</span>${txt}</a>`
+            : `<span aria-disabled="true" title="Falta el dato del cliente" class="${base} bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500"><span class="material-symbols-outlined text-[18px]">${icono}</span>${txt}</span>`;
+        return `<div class="flex flex-wrap gap-2" data-botones-cita="${escT(t.id)}">
+            ${btn(e.llamar, 'call', 'Llamar', 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300')}
+            ${btn(e.whatsapp, 'chat', 'WhatsApp', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300', true)}
+            ${btn(e.email, 'mail', 'Email', 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-slate-200')}
+            ${conCerrar && puedeGestionarTarea(t) ? `<button type="button" onclick="event.stopPropagation(); window.BomiDiario.cerrarCita('${escT(t.id)}')" class="${base} bg-amber-500 hover:bg-amber-600 text-white"><span class="material-symbols-outlined text-[18px]">event_available</span>Cita cerrada</button>` : ''}
+        </div>`;
     }
 
     function renderTareas() {
@@ -1070,8 +1194,9 @@
             const arrastrada = !isComp && (esArrastrada(t) || (!!t.pendiente_desde && desde < fechaOrden(t)));
             const [, mm, dd] = desde.split('-');
             const etiquetaPendiente = arrastrada ? `<span class="inline-flex items-center self-start gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" data-pendiente-desde="${escT(desde)}"><span class="material-symbols-outlined text-[14px]">schedule</span>Pendiente desde el ${escT(dd)}/${escT(mm)}</span>` : '';
+            const etiquetaCita = t.tipo === 'cita' ? ETIQUETA_CITA : '';
             div.innerHTML = `
-                ${etiquetaPendiente || falta ? `<div class="flex flex-wrap gap-1.5">${etiquetaPendiente}${falta ? etiquetaFaltaHtml(t) : ''}</div>` : ''}
+                ${etiquetaPendiente || falta || etiquetaCita ? `<div class="flex flex-wrap gap-1.5">${etiquetaCita}${etiquetaPendiente}${falta ? etiquetaFaltaHtml(t) : ''}</div>` : ''}
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase">${escT(t.cliente || 'Sin cliente')} - ${escT(t.obra || 'Sin obra')}</span>
                     <div class="flex items-center gap-2 shrink-0 ml-2">
@@ -1080,7 +1205,7 @@
                     </div>
                 </div>
                 <div class="text-sm cursor-pointer" onclick="window.verDetalleTarea('${escT(t.id)}')">
-                    <p>📅 <strong>Fecha:</strong> ${escT(t.fecha || 'N/D')} | 👷 <strong>Operario:</strong> ${escT(t.operario_asignado || 'Sin asignar')}</p>
+                    <p>📅 <strong>Fecha:</strong> ${escT(t.fecha || (t.tipo === 'cita' ? 'por concertar' : 'N/D'))}${horaCorta(t.hora) ? ' · ' + escT(horaCorta(t.hora)) : ''} | 👷 <strong>Operario:</strong> ${escT(t.operario_asignado || 'Sin asignar')}</p>
                     ${!t.operario_asignado && t.operario_original ? `<p class="text-xs text-slate-500">Estaba asignada a ${escT(t.operario_original)}</p>` : ''}
                     <p class="mt-1 text-sm">${direccionLinkHtml(t, true) || '<span class="text-slate-500">Sin dirección</span>'}</p>
                     ${contactosHtmlT(t)}
@@ -1156,9 +1281,12 @@
         if(item.completada) sello.classList.remove('hidden'); else sello.classList.add('hidden');
         const contactos = contactosHtmlT(item);
 
+        const esCitaD = item.tipo === 'cita';
+        const fechaD = (item.fecha || '') + (horaCorta(item.hora) ? ' · ' + horaCorta(item.hora) : '');
         document.getElementById('detalle-tarea-content').innerHTML = `
+            ${esCitaD ? `<div class="flex flex-col gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-2xl p-3">${ETIQUETA_CITA}<p class="text-sm">Hay que llamar al cliente para concertar la cita${item.fecha ? ' (a partir del ' + escT(fechaES(item.fecha)) + ')' : ''}${telefonoCita(item) ? ': <strong>' + escT(telefonoCita(item)) + '</strong>' : ''}${item.cita_email ? ' · ' + escT(item.cita_email) : ''}.</p>${botonesCitaHtml(item, true)}</div>` : ''}
             <div><span class="text-xs text-slate-500">Cliente / Obra:</span><p class="font-medium text-lg">${escT(item.cliente || '')} - ${escT(item.obra || '')}</p></div>
-            <div><span class="text-xs text-slate-500">Ubicación y Fecha:</span><div class="flex items-center justify-between mt-1 gap-2"><p class="font-medium">${direccionLinkHtml(item, false) || '<span class="text-slate-500">Sin dirección</span>'} (${escT(item.fecha || '')})</p><a href="${escT(mapsHrefT(item.direccion, item.localidad))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir en Google Maps" class="text-blue-600 bg-blue-50 dark:bg-blue-950 p-1.5 rounded-full flex items-center shrink-0"><span class="material-symbols-outlined text-[18px]">map</span></a></div></div>
+            <div><span class="text-xs text-slate-500">Ubicación y Fecha:</span><div class="flex items-center justify-between mt-1 gap-2"><p class="font-medium">${direccionLinkHtml(item, false) || '<span class="text-slate-500">Sin dirección</span>'}${fechaD && !esCitaD ? ' (' + escT(fechaD) + ')' : ''}</p><a href="${escT(mapsHrefT(item.direccion, item.localidad))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir en Google Maps" class="text-blue-600 bg-blue-50 dark:bg-blue-950 p-1.5 rounded-full flex items-center shrink-0"><span class="material-symbols-outlined text-[18px]">map</span></a></div></div>
             ${contactos ? `<div><span class="text-xs text-slate-500">Contacto:</span>${contactos}</div>` : ''}
             <div><span class="text-xs text-slate-500">Asignada a:</span><p class="font-medium">${escT(item.operario_asignado || 'Sin asignar')}</p>${!item.operario_asignado && item.operario_original ? `<p class="text-xs text-slate-500">Estaba asignada a ${escT(item.operario_original)}</p>` : ''}</div>
             ${listaSub(item).length ? `<div><span class="text-xs text-slate-500 flex items-center justify-between gap-2">Trabajos: <span>${listaSub(item).filter((x) => x.hecha).length} de ${listaSub(item).length} hechos</span></span>${estadoTarea(item) === 'falta' ? `<div class="mt-1">${etiquetaFaltaHtml(item)}</div>` : ''}<div class="mt-1">${subtareasHtml(item)}</div></div>` : ''}
@@ -1176,13 +1304,14 @@
     function itemsPdfTarea(t) {
         const contactos = contactosDeTarea(t).map(k => [k.nombre, k.telefono].filter(Boolean).join(' · ')).join('\n');
         const it = [
-            { t: 'title', text: 'Orden de trabajo / Tarea', badge: t.completada ? 'COMPLETADA' : '', sub: 'Fecha: ' + (t.fecha || '') },
+            { t: 'title', text: t.tipo === 'cita' ? 'Cita por concertar' : 'Orden de trabajo / Tarea', badge: t.completada ? 'COMPLETADA' : '', sub: t.tipo === 'cita' ? (t.fecha ? 'Llamar a partir del ' + fechaES(t.fecha) : '') : 'Fecha: ' + (t.fecha || '') + (horaCorta(t.hora) ? ' · ' + horaCorta(t.hora) : '') },
             { t: 'kv', label: 'Cliente', value: t.cliente },
             { t: 'kv', label: 'Obra', value: t.obra },
             { t: 'kv', label: 'Dirección', value: t.direccion },
             { t: 'kv', label: 'Localidad', value: t.localidad },
         ];
         if (contactos) it.push({ t: 'kv', label: 'Contacto', value: contactos });
+        if (t.tipo === 'cita' && (t.cita_telefono || t.cita_email)) it.push({ t: 'kv', label: 'Para la cita', value: [t.cita_telefono, t.cita_email].filter(Boolean).join(' · ') });
         it.push({ t: 'kv', label: 'Asignada a', value: t.operario_asignado || 'Sin asignar' });
         const l = listaSub(t);
         if (l.length) {
@@ -1234,6 +1363,39 @@
             return { hoy, cargadas: tareasCargadas, tareas, manana: allTareas.filter((t) => esMiaTarea(t) && (t.fecha || '').slice(0, 10) === manana).length };
         },
         ver(id, volver) { window.verDetalleTarea(id); volverA = volver || null; },
+        // ---- Para la Agenda (js/modules/agenda.js) ----
+        tareas() { return allTareas; },
+        cargadas() { return tareasCargadas; },
+        estado: estadoTarea,
+        pendientesLista(t) { return listaSub(t).filter((x) => !x.hecha).length; },
+        totalLista(t) { return listaSub(t).length; },
+        horaCorta,
+        enlacesCita,
+        botonesCitaHtml,
+        recargar() { return loadTasksFromDB(); },
+        // Nueva tarea encima de la pantalla actual (la Agenda), con tipo y día ya puestos.
+        nueva(o, volver) {
+            const d = o || {};
+            fabNewTask.click();
+            if (d.fecha) document.getElementById('tarea-fecha').value = d.fecha;
+            if (d.tipo === 'cita') { document.getElementById('tarea-fecha').value = ''; setTipoTarea('cita'); }
+            volverA = volver || null;
+        },
+        // La cita ya está hablada con el cliente: pasa a Trabajo; falta poner el día (y la hora y el operario si se quiere).
+        cerrarCita(id, volver) {
+            const t = allTareas.find((x) => x.id === id);
+            if (!t || !puedeGestionarTarea(t)) return;
+            const vuelta = volver || volverA || (window.BomiAgenda && window.BomiAgenda.visible() ? () => window.BomiAgenda.volver() : null);
+            window.editarTarea(id);
+            setTipoTarea('trabajo');
+            document.getElementById('tarea-fecha').value = '';
+            document.getElementById('form-tarea-title').textContent = 'Cita cerrada';
+            const ay = document.getElementById('tarea-tipo-ayuda');
+            if (ay) ay.textContent = 'Pon el día que has quedado con el cliente (la hora es opcional) y, si quieres, el operario.';
+            volverA = vuelta;
+            const f = document.getElementById('tarea-fecha');
+            if (f) setTimeout(() => f.focus(), 50);
+        },
         crearParte(id) {
             const t = allTareas.find((x) => x.id === id);
             if (!t || !window.BomiPartes) return;
@@ -1293,13 +1455,17 @@
         document.getElementById('tarea-direccion').value = item.direccion || '';
         document.getElementById('tarea-localidad').value = item.localidad || '';
         poblarSelectOperarios(item.operario_asignado || '');
-        document.getElementById('tarea-fecha').value = item.fecha ? item.fecha.split('T')[0] : getTodayLocalString();
+        document.getElementById('tarea-fecha').value = item.fecha ? item.fecha.split('T')[0] : (item.tipo === 'cita' ? '' : getTodayLocalString());
+        document.getElementById('tarea-hora').value = horaCorta(item.hora);
+        document.getElementById('tarea-cita-telefono').value = item.cita_telefono || '';
+        document.getElementById('tarea-cita-email').value = item.cita_email || '';
         document.getElementById('tarea-notas').value = item.notas || '';
         setDibujo(item.dibujo_url || '');
         limpiarMapsTarea();
         setSubEditor(item);
         tareaObraAutorrellena = false;
         sincronizarTarea('inicio');
+        setTipoTarea(item.tipo);
         viewFormTarea.classList.remove('hidden');
         viewFormTarea.classList.add('flex');
     };
