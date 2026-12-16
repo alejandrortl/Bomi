@@ -440,7 +440,7 @@
         err.classList.add('hidden');
         const hayPizarra = pizarra.nueva ? !!pizarra.pend : (!pizarra.quitada && !!pizarra.url);
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
+        if (!f.obra) return fallo(err, 'Indica la dirección y la localidad.');
         if (!f.notas && !hayPizarra) return fallo(err, 'Escribe alguna nota o añade una pizarra.');
         pararDictado();
         guardando = true;

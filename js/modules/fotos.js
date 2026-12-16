@@ -427,7 +427,7 @@
         if (!val('f-obra') && f.obra) document.getElementById('f-obra').value = f.obra;
         err.classList.add('hidden');
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
+        if (!f.obra) return fallo(err, 'Indica la dirección y la localidad.');
         if (!seleccion.length) return fallo(err, 'Añade al menos una foto.');
         const O = window.BomiOffline;
         guardando = true;

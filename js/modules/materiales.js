@@ -909,7 +909,7 @@
         if (!val('m-obra') && f.obra) document.getElementById('m-obra').value = f.obra;
         err.classList.add('hidden');
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
+        if (!f.obra) return fallo(err, 'Indica la dirección y la localidad.');
         const entrega = conEntrega && document.getElementById('m-entrega') ? val('m-entrega') : null;
         if (conEntrega && document.getElementById('m-entrega') && !ENTREGAS[entrega]) {
             const cont = document.getElementById('m-entrega-botones');

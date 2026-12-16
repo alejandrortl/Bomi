@@ -1240,7 +1240,7 @@
         err.classList.add('hidden');
         const operarios = leerOperarios();
         const materiales = leerMateriales();
-        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
+        if (!f.obra) return fallo(err, 'Indica la dirección y la localidad.');
         if (!f.fecha) return fallo(err, 'Indica la fecha.');
         if (modo === 'nuevo' && union && !union.bloqueado && !union.eleccion) return fallo(err, 'Ya figuras en el parte de ese día en esta obra: elige si modificar ese parte, crear uno nuevo o cancelar.');
         if (!operarios.length || operarios.some((o) => !o.nombre)) return fallo(err, 'Indica el nombre de cada operario (o quita las líneas vacías).');
