@@ -299,7 +299,7 @@
             </div>
             <div class="flex flex-col gap-1">
                 <label for="f-obra" class="text-xs font-medium">Obra</label>
-                <input id="f-obra" type="text" required autocomplete="off" placeholder="Elige una obra del cliente o escribe una nueva" class="${INPUT}">
+                <input id="f-obra" type="text" autocomplete="off" placeholder="Elige o escribe una (si la dejas vacía, se usa la dirección)" class="${INPUT}">
             </div>
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="f-direccion" class="text-xs font-medium">Dirección</label><input id="f-direccion" type="text" autocomplete="off" placeholder="Busca la obra por dirección" class="${INPUT} read-only:opacity-70"></div>
@@ -422,10 +422,12 @@
         if (guardando || procesando) return;
         const err = document.getElementById('f-error');
         const btn = document.getElementById('f-guardar');
-        const f = { cliente: val('f-cliente'), obra: val('f-obra'), direccion: val('f-direccion'), localidad: val('f-localidad'), nota: val('f-nota') };
+        // Obra vacía: se usa la dirección como nombre de la obra (pedido de Alex, 16/12/2026).
+        const f = { cliente: val('f-cliente'), obra: val('f-obra') || val('f-direccion'), direccion: val('f-direccion'), localidad: val('f-localidad'), nota: val('f-nota') };
+        if (!val('f-obra') && f.obra) document.getElementById('f-obra').value = f.obra;
         err.classList.add('hidden');
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra.');
+        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
         if (!seleccion.length) return fallo(err, 'Añade al menos una foto.');
         const O = window.BomiOffline;
         guardando = true;

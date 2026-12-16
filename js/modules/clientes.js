@@ -429,7 +429,7 @@
                     </div>
                     <p id="f-obra-maps-estado" class="hidden text-xs"></p>
                 </div>
-                <div class="flex flex-col gap-1"><label for="f-obra-nombre" class="text-xs font-medium">Nombre de la obra</label><input id="f-obra-nombre" type="text" required autocomplete="off" value="${esc(obra?.nombre)}" class="${INPUT}"></div>
+                <div class="flex flex-col gap-1"><label for="f-obra-nombre" class="text-xs font-medium">Nombre de la obra</label><input id="f-obra-nombre" type="text" autocomplete="off" placeholder="Si lo dejas vacío, se usa la dirección" value="${esc(obra?.nombre)}" class="${INPUT}"></div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="flex flex-col gap-1 flex-1"><label for="f-obra-direccion" class="text-xs font-medium">Dirección</label><input id="f-obra-direccion" type="text" required value="${esc(obra?.direccion)}" class="${INPUT}"></div>
                     <div class="flex flex-col gap-1 flex-1"><label for="f-obra-localidad" class="text-xs font-medium">Localidad</label><input id="f-obra-localidad" type="text" required value="${esc(obra?.localidad)}" class="${INPUT}"></div>
@@ -562,8 +562,8 @@
 
     async function guardarNuevo() {
         const nombre = val('f-cliente');
-        const oNombre = val('f-obra-nombre');
         const oDir = val('f-obra-direccion');
+        const oNombre = val('f-obra-nombre') || oDir;   // vacío: se usa la dirección (16/12/2026)
         const oLoc = val('f-obra-localidad');
         if (!nombre) throw new Error('Indica el nombre del cliente.');
         if (!oNombre || !oDir || !oLoc) throw new Error('La obra necesita nombre, dirección y localidad.');
@@ -621,8 +621,8 @@
     async function guardarObra() {
         const { clienteId, obraId, contactosObraOrig } = modalEstado;
         const cli = buscarCliente(clienteId);
-        const nombre = val('f-obra-nombre');
         const dir = val('f-obra-direccion');
+        const nombre = val('f-obra-nombre') || dir;   // vacío: se usa la dirección (16/12/2026)
         const loc = val('f-obra-localidad');
         if (!nombre || !dir || !loc) throw new Error('La obra necesita nombre, dirección y localidad.');
         comprobarPedido();

@@ -391,7 +391,7 @@
             </div>
             <div class="flex flex-col gap-1">
                 <label for="m-obra" class="text-xs font-medium">Obra</label>
-                <input id="m-obra" type="text" required autocomplete="off" value="${esc(r?.obra)}" placeholder="Elige una obra del cliente o escribe una nueva" class="${INPUT}">
+                <input id="m-obra" type="text" autocomplete="off" value="${esc(r?.obra)}" placeholder="Elige o escribe una (si la dejas vacía, se usa la dirección)" class="${INPUT}">
             </div>
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="m-direccion" class="text-xs font-medium">Dirección</label><input id="m-direccion" type="text" autocomplete="off" placeholder="Busca la obra por dirección" value="${esc(r?.direccion)}" class="${INPUT} read-only:opacity-70"></div>
@@ -904,10 +904,12 @@
         if (guardando || (modo !== 'nuevo' && modo !== 'editar')) return;
         const err = document.getElementById('m-error');
         const btn = document.getElementById('m-guardar');
-        const f = { cliente: val('m-cliente'), obra: val('m-obra'), direccion: val('m-direccion'), localidad: val('m-localidad') };
+        // Obra vacía: se usa la dirección como nombre de la obra (pedido de Alex, 16/12/2026).
+        const f = { cliente: val('m-cliente'), obra: val('m-obra') || val('m-direccion'), direccion: val('m-direccion'), localidad: val('m-localidad') };
+        if (!val('m-obra') && f.obra) document.getElementById('m-obra').value = f.obra;
         err.classList.add('hidden');
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra.');
+        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
         const entrega = conEntrega && document.getElementById('m-entrega') ? val('m-entrega') : null;
         if (conEntrega && document.getElementById('m-entrega') && !ENTREGAS[entrega]) {
             const cont = document.getElementById('m-entrega-botones');

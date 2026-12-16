@@ -163,7 +163,7 @@
             </div>
             <div class="flex flex-col gap-1">
                 <label for="b-obra" class="text-xs font-medium">Obra</label>
-                <input id="b-obra" type="text" required autocomplete="off" value="${esc(r?.obra)}" placeholder="Elige una obra del cliente o escribe una nueva" class="${INPUT}">
+                <input id="b-obra" type="text" autocomplete="off" value="${esc(r?.obra)}" placeholder="Elige o escribe una (si la dejas vacía, se usa la dirección)" class="${INPUT}">
             </div>
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="flex flex-col gap-1 flex-1 min-w-0"><label for="b-direccion" class="text-xs font-medium">Dirección</label><input id="b-direccion" type="text" autocomplete="off" placeholder="Busca la obra por dirección" value="${esc(r?.direccion)}" class="${INPUT} read-only:opacity-70"></div>
@@ -434,11 +434,13 @@
         if (guardando || (modo !== 'nuevo' && modo !== 'editar')) return;
         const err = document.getElementById('b-error');
         const btn = document.getElementById('b-guardar');
-        const f = { cliente: val('b-cliente'), obra: val('b-obra'), direccion: val('b-direccion'), localidad: val('b-localidad'), notas: val('b-notas') };
+        // Obra vacía: se usa la dirección como nombre de la obra (pedido de Alex, 16/12/2026).
+        const f = { cliente: val('b-cliente'), obra: val('b-obra') || val('b-direccion'), direccion: val('b-direccion'), localidad: val('b-localidad'), notas: val('b-notas') };
+        if (!val('b-obra') && f.obra) document.getElementById('b-obra').value = f.obra;
         err.classList.add('hidden');
         const hayPizarra = pizarra.nueva ? !!pizarra.pend : (!pizarra.quitada && !!pizarra.url);
         if (!f.cliente) return fallo(err, 'Indica el cliente.');
-        if (!f.obra) return fallo(err, 'Indica la obra.');
+        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
         if (!f.notas && !hayPizarra) return fallo(err, 'Escribe alguna nota o añade una pizarra.');
         pararDictado();
         guardando = true;

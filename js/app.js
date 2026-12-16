@@ -820,8 +820,10 @@
         if (guardandoTarea) return;
         const O = window.BomiOffline;
         const cName = document.getElementById('tarea-cliente').value.trim();
-        const oName = document.getElementById('tarea-obra').value.trim();
         const dName = document.getElementById('tarea-direccion').value.trim();
+        // Obra vacía: se usa la dirección como nombre de la obra (pedido de Alex, 16/12/2026).
+        const oName = document.getElementById('tarea-obra').value.trim() || dName;
+        if (oName && !document.getElementById('tarea-obra').value.trim()) document.getElementById('tarea-obra').value = oName;
         const lName = document.getElementById('tarea-localidad').value.trim();
         const editId = document.getElementById('edit-tarea-id').value;
 

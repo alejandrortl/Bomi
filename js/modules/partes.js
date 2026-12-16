@@ -662,7 +662,7 @@
             </div>
             <div class="flex flex-col gap-1">
                 <label for="par-obra" class="text-xs font-medium">Obra</label>
-                <input id="par-obra" type="text" required autocomplete="off" value="${esc(p?.obra)}" placeholder="Elige una obra del cliente o escribe una nueva" class="${INPUT}">
+                <input id="par-obra" type="text" autocomplete="off" value="${esc(p?.obra)}" placeholder="Elige o escribe una (si la dejas vacía, se usa la dirección)" class="${INPUT}">
             </div>
             <!-- Enlace de Google Maps: al pegarlo se rellenan dirección y localidad (igual que en la tarea del Diario, ver api/maps.js) -->
             <div class="flex flex-col gap-1">
@@ -1234,11 +1234,13 @@
         if (guardando || (modo !== 'nuevo' && modo !== 'editar')) return;
         const err = document.getElementById('par-error');
         const btn = document.getElementById('par-guardar');
-        const f = { cliente: val('par-cliente'), obra: val('par-obra'), direccion: val('par-direccion'), localidad: val('par-localidad'), fecha: val('par-fecha'), detalle: val('par-detalle'), fuera: !!document.getElementById('par-fuera')?.checked };
+        // Obra vacía: se usa la dirección como nombre de la obra (pedido de Alex, 16/12/2026).
+        const f = { cliente: val('par-cliente'), obra: val('par-obra') || val('par-direccion'), direccion: val('par-direccion'), localidad: val('par-localidad'), fecha: val('par-fecha'), detalle: val('par-detalle'), fuera: !!document.getElementById('par-fuera')?.checked };
+        if (!val('par-obra') && f.obra) document.getElementById('par-obra').value = f.obra;
         err.classList.add('hidden');
         const operarios = leerOperarios();
         const materiales = leerMateriales();
-        if (!f.obra) return fallo(err, 'Indica la obra.');
+        if (!f.obra) return fallo(err, 'Indica la obra o la dirección.');
         if (!f.fecha) return fallo(err, 'Indica la fecha.');
         if (modo === 'nuevo' && union && !union.bloqueado && !union.eleccion) return fallo(err, 'Ya figuras en el parte de ese día en esta obra: elige si modificar ese parte, crear uno nuevo o cancelar.');
         if (!operarios.length || operarios.some((o) => !o.nombre)) return fallo(err, 'Indica el nombre de cada operario (o quita las líneas vacías).');
