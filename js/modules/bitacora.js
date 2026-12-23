@@ -326,10 +326,49 @@
         modo = null; actual = null; pizarra = null; obraAutorrellena = false;
     }
 
+    // Al pulsar + la ventana sale AL MOMENTO (con «Cargando…» si hace falta) y nunca se queda esperando a la red
+    // (igual que en Partes): lo ya cargado se usa y se refresca por detrás; lo que falta se espera como mucho
+    // ESPERA_MAX y, si no llega, se abre igual (sin conexión también) y las sugerencias se completan al llegar.
+    const ESPERA_MAX = 5000;
+    let apertura = 0;        // cada apertura tiene su número: si se cierra o se abre otra, la anterior se abandona
+    let abriendo = 0;        // número de la apertura que está cargando (0 = ninguna)
+    const conTope = (pr, ms) => Promise.race([pr, new Promise((r) => setTimeout(r, ms))]);
+    const suave = (pr) => pr.then((v) => ({ v }), (e) => ({ e }));   // no rechaza: devuelve { v } o { e }
+    function htmlCargando() {
+        return `${spinner}<p class="text-center text-sm text-slate-500 -mt-2">Cargando…</p>
+            <div class="flex justify-end"><button type="button" data-accion="cerrar" class="px-4 py-2 rounded-full font-medium text-slate-600 dark:text-slate-300">Cancelar</button></div>`;
+    }
+    // Devuelve false si no hay que seguir (se cerró, se abrió otra o hubo un fallo que no es de red, ya avisado).
+    async function prepararApertura(idModal, idForm, abrir, cerrar, extra) {
+        const modalEl = document.getElementById(idModal);
+        const visible = () => !!modalEl && !modalEl.classList.contains('hidden');
+        if (abriendo && visible()) return false;   // doble toque mientras carga
+        const yo = ++apertura;
+        abriendo = yo;
+        const sigue = () => yo === apertura && visible();
+        try {
+            modo = 'cargando'; actual = null;   // con modo puesto, Escape y el botón atrás también la cierran
+            document.getElementById(idForm).innerHTML = htmlCargando();
+            abrir();
+            const cli = clientesViejos ? suave(cargarClientes()) : null;
+            const esperar = [];
+            if (cli && !clientes.length) esperar.push(cli);
+            if (extra) esperar.push(suave(extra()));
+            if (cli) cli.then(() => { if (sigue() && modo && modo !== 'cargando') actualizarDatalists(); });
+            const res = esperar.length ? await conTope(Promise.all(esperar), ESPERA_MAX) : [];
+            const esRed = (ex) => !!(window.BomiOffline && window.BomiOffline.esRed(ex));
+            const fallo = (res || []).find((r, i) => r && r.e && esperar[i] === cli && !esRed(r.e));
+            if (!sigue()) return false;
+            if (fallo) { cerrar(); alert('No se pudieron cargar los clientes: ' + mensajeError(fallo.e)); return false; }
+            return true;
+        } finally { if (abriendo === yo) abriendo = 0; }
+    }
+
     async function abrirFormulario(m, id, datos) {
         const r = id ? registros.find((x) => x.id === id) : null;
         if (m === 'editar' && !r) return;
-        try { if (clientesViejos) await cargarClientes(); } catch (ex) { alert('No se pudieron cargar los clientes: ' + mensajeError(ex)); return; }
+        const titulo = m === 'nuevo' ? 'Nuevo registro' : 'Editar registro';
+        if (!(await prepararApertura('modal-bitacora', 'form-bitacora', () => mostrarModal(titulo), cerrarModal))) return;
         modo = m;
         actual = r;
         obraAutorrellena = false;

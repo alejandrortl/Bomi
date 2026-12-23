@@ -1097,7 +1097,7 @@
         const sigue = () => yo === apertura && visible();
         try {
             // Respuesta inmediata al toque.
-            modo = null; actual = null;
+            modo = 'cargando'; actual = null;   // con modo puesto, Escape y el botón atrás también la cierran
             document.getElementById('form-parte').innerHTML = htmlCargando();
             mostrarModal(m === 'nuevo' ? 'Nuevo parte' : 'Editar parte');
             const cli = clientesViejos ? suave(cargarClientes()) : null;
