@@ -1072,15 +1072,62 @@
         modo = null; actual = null; obraAutorrellena = false; union = null;
     }
 
+    // Al pulsar + la ventana sale AL MOMENTO (con «Cargando…» si hace falta) y nunca se queda esperando a la red:
+    // - lo que ya está cargado (clientes, empleados, catálogo) se usa tal cual y se refresca por detrás;
+    // - lo que aún no está se espera como mucho ESPERA_MAX y, si no llega, se abre igual y se completa al llegar.
+    // Así, con poca cobertura, el botón ya no parece que «no hace nada». Un segundo toque mientras carga no abre otra.
+    const ESPERA_MAX = 5000;
+    let apertura = 0;        // cada apertura tiene su número: si se cierra o se abre otra, la anterior se abandona
+    let abriendo = 0;        // número de la apertura que está cargando (0 = ninguna)
+    const conTope = (pr, ms) => Promise.race([pr, new Promise((r) => setTimeout(r, ms))]);
+    const suave = (pr) => pr.then((v) => ({ v }), (e) => ({ e }));   // no rechaza: devuelve { v } o { e }
+    function htmlCargando() {
+        return `${spinner}<p class="text-center text-sm text-slate-500 -mt-2">Cargando…</p>
+            <div class="flex justify-end"><button type="button" data-accion="cerrar" class="px-4 py-2 rounded-full font-medium text-slate-600 dark:text-slate-300">Cancelar</button></div>`;
+    }
+
     async function abrirFormulario(m, id, datos) {
         const p = id ? partes.find((x) => x.id === id) : null;
         if (m === 'editar' && (!p || !puedeEditar(p))) return;
+        const modalEl = document.getElementById('modal-parte');
+        const visible = () => !!modalEl && !modalEl.classList.contains('hidden');
+        if (abriendo && visible()) return;   // doble toque mientras carga
+        const yo = ++apertura;
+        abriendo = yo;
+        const sigue = () => yo === apertura && visible();
         try {
-            // Sin conexión se abre igual con lo que ya había cargado (un parte nuevo se puede guardar en el móvil).
-            const sinRed = (ex) => { if (!(window.BomiOffline && window.BomiOffline.esRed(ex))) throw ex; };
-            await Promise.all([clientesViejos ? cargarClientes().catch(sinRed) : null, cargarEmpleados().catch(sinRed), cargarCatalogo().catch(() => {})]);
-            firma = { url: p ? await cargarFirma(p.id) : '', quitada: false, cambiada: false };
-        } catch (ex) { alert('No se pudieron cargar los datos: ' + mensajeError(ex)); return; }
+            // Respuesta inmediata al toque.
+            modo = null; actual = null;
+            document.getElementById('form-parte').innerHTML = htmlCargando();
+            mostrarModal(m === 'nuevo' ? 'Nuevo parte' : 'Editar parte');
+            const cli = clientesViejos ? suave(cargarClientes()) : null;
+            const emp = suave(cargarEmpleados());
+            const cat = suave(cargarCatalogo());
+            const fir = p ? suave(cargarFirma(p.id)) : Promise.resolve({ v: '' });
+            // Solo se espera (con tope) lo que aún no estaba cargado; lo demás se refresca por detrás
+            // y, al llegar, se actualizan las sugerencias del formulario si sigue abierto.
+            const esperar = [];
+            if (cli && !clientes.length) esperar.push(cli);
+            if (!empleados.length) esperar.push(emp);
+            if (!catalogo.length) esperar.push(cat);
+            Promise.all([cli, emp, cat]).then(() => { if (sigue() && modo === m) actualizarDatalists(); });
+            const res = esperar.length ? await conTope(Promise.all(esperar), ESPERA_MAX) : [];
+            // Sin conexión se abre igual con lo que ya había (un parte nuevo se puede guardar en el móvil).
+            // Otro tipo de fallo (permisos...) sí se avisa, como antes. El catálogo nunca impide abrir.
+            const esRed = (ex) => !!(window.BomiOffline && window.BomiOffline.esRed(ex));
+            const fallo = (res || []).find((r, i) => r && r.e && esperar[i] !== cat && !esRed(r.e));
+            if (fallo) throw fallo.e;
+            // La firma solo hace falta al editar (que ya exige conexión): se espera sin tope.
+            const f = await fir;
+            if (f.e) throw f.e;
+            if (!sigue()) return;   // se cerró (o se abrió otra cosa) mientras cargaba
+            firma = { url: f.v || '', quitada: false, cambiada: false };
+        } catch (ex) {
+            if (!sigue()) return;
+            cerrarModal();
+            alert('No se pudieron cargar los datos: ' + mensajeError(ex));
+            return;
+        } finally { if (abriendo === yo) abriendo = 0; }
         modo = m; actual = p; obraAutorrellena = false; union = null;
         clearTimeout(mapsTimer); mapsUltimo = '';
         document.getElementById('form-parte').innerHTML = htmlFormulario(p);
